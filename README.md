@@ -33,6 +33,18 @@ VetSlot is a veterinary clinic appointment booking demo. The application is buil
 
    Open <http://localhost:3000>. Polish is the default language; English messages are included as the i18n scaffold.
 
+## Authentication
+
+- Sign-up is open; every new account gets the `client` role. Only an admin can assign `reception` or `admin` (`PATCH /api/v1/admin/users/:id/role`).
+- Staff must enable an authenticator app (TOTP) and sign in with password + code. Staff routes and APIs return `403 TWO_FACTOR_REQUIRED` otherwise, including after Google sign-in.
+- Auth e-mails go to Mailpit locally (set `EMAIL_FROM` and `SMTP_URL=smtp://localhost:1025`).
+- Google sign-in needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, with `<BETTER_AUTH_URL>/api/auth/callback/google` registered as a redirect URI for each environment (local and production). Preview deployments are not registered.
+- Secret rotation: set a new `BETTER_AUTH_SECRET` (at least 32 random characters) and redeploy. All sessions are invalidated, so users sign in again; in demo mode re-run the seed.
+
+### Demo mode
+
+**Never enable in a real deployment.** With `DEMO_MODE=true`, run `pnpm db:seed` and the login page shows "Enter as client / reception / admin" buttons. Demo staff skip two-factor, and their roles cannot be changed. The demo password is derived from `BETTER_AUTH_SECRET` on the server and is never shown.
+
 ## Quality checks
 
 ```sh

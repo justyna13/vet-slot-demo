@@ -22,3 +22,41 @@
 - Stage 0 starts PostgreSQL and Mailpit through Docker Compose.
 - Prisma models, migrations, and seed behavior are introduced in Stage 1.
 - Database migration, seed, and reset scripts are added with the Prisma setup.
+
+## ADR-004: Activate staff-created client accounts through password reset
+
+- Status: accepted.
+- The installed Better Auth 1.7.29 implementation creates a `credential` account when a valid password-reset token is used for a user who does not yet have one. This supports activation without a separate invitation flow, so no fallback "set password" flow is needed.
+- Better Auth does not mark the e-mail as verified on reset. `emailAndPassword.onPasswordReset` sets `emailVerified = true`, because receiving the reset link proves ownership of the mailbox. Covered by `tests/integration/auth.test.ts`.
+- Until activation such a user has no password and no linked account, so sign-in returns 401 (tested).
+- Google linking (checked in the installed source, `oauth2/link-account`): a provider listed in `trustedProviders` is linked even when it does NOT report a verified e-mail, so `google` is not listed. Linking then happens only for a Google-verified e-mail, and Better Auth sets `emailVerified = true` on the local user.
+- By default Better Auth also refuses to link to a local user whose e-mail is unverified (`requireLocalEmailVerified`), which would block activation by Google. It is set to `false`. Safeguard against pre-account takeover: when a social account is linked to an unverified user, `claimUnverifiedAccount` deletes any existing password and sessions and writes an audit entry.
+- Not verified end-to-end: the Google flow is to be checked manually with real credentials.
+
+## ADR-005: Staff two-factor is tracked per session
+
+- Status: accepted.
+- Better Auth 1.7.29 asks for the second factor only on password sign-in (`/sign-in/email`), not on Google sign-in, and `user.twoFactorEnabled` says nothing about the current session.
+- `session.two_factor_verified` is set by a `session.create.before` hook only for sessions created by `/two-factor/verify-*`. `requireStaff()` requires `twoFactorEnabled` AND a verified session, so staff must sign in with password + TOTP; a Google session of a staff member is denied staff access (`403 TWO_FACTOR_REQUIRED`).
+- Staff session limits (8 h absolute, 30 min idle) are enforced in `server/auth/session.ts`. Better Auth's sliding refresh is disabled in server-side `getSession` so the idle check reads the stored `updated_at`; staff sessions are touched every 5 minutes of activity.
+- Role changes need a sign-in younger than 15 minutes (`REAUTHENTICATION_REQUIRED`) and revoke the target user's sessions.
+
+## ADR-006: One persistent rate-limit table for Better Auth and the app
+
+- Status: accepted.
+- `rate_limits` follows Better Auth's database storage shape (`id`, unique `key`, `count`, `last_request` in ms). The Stage 1 shape (`key` as primary key, `window_start`) was replaced in the authentication migration because the adapter always writes an `id`.
+- App limits (`server/http/rate-limit.ts`) use keys prefixed with `app:` and one atomic `INSERT ... ON CONFLICT` per request (fixed window). Better Auth's limiter is enabled in every environment except `development`.
+- Server-side `auth.api.*` calls bypass Better Auth's HTTP limiter; app endpoints must declare `rateLimit` in `apiHandler`.
+
+## ADR-007: Demo mode sign-in
+
+- Status: accepted.
+- With `DEMO_MODE=true` the seed gives the demo admin, reception and first client a password derived as HMAC-SHA256(`BETTER_AUTH_SECRET`, user id). The password never leaves the server: the login page posts the role to a Server Action that signs in with it.
+- Demo staff bypass two-factor only while `DEMO_MODE=true`; their roles and two-factor cannot be changed through the admin endpoints in demo mode.
+- Re-seed after changing `BETTER_AUTH_SECRET`, otherwise demo sign-in fails.
+
+## ADR-008: CSP with nonces from the proxy
+
+- Status: accepted.
+- `proxy.ts` sets a per-request nonce and a strict `script-src 'nonce-…' 'strict-dynamic'` policy; all pages are rendered dynamically. `style-src` allows inline styles because React and next-themes write `style` attributes (no script execution risk).
+- Static headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS in production) are set in `next.config.ts`.

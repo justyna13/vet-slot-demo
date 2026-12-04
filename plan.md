@@ -537,7 +537,7 @@ AC: migrations apply on an empty DB; seed runs twice without error; integration 
 Tasks:
 - Better Auth setup per section 9 (open email/password sign-up + verification + reset, Google, two-factor, role field default `client`).
 - Merge generated auth tables into the Prisma schema; migrate. Create `client_profiles` automatically for new self-registered client users.
-- Email sending via `EmailSender` (Mailpit locally).
+- Email sending via `EmailSender` (Mailpit locgally).
 - `server/auth` session + guards; `apiHandler` wrapper (auth, roles, Zod, rate limit, error mapping, origin check).
 - Auth pages (login with Google button + password form, register, forgot/reset password, verify email, two-factor enroll/verify) fully i18n'd and accessible.
 - Forced two-factor enrollment for staff; admin-only role assignment; proxy optimistic redirects.

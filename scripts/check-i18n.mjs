@@ -70,17 +70,21 @@ const missingKeys = new Set();
 
 for (const file of files) {
   const source = await readFile(path.join(root, file), "utf8");
-  const namespaces = [
+  // Bind each translator variable to its namespace, e.g.
+  // `const tErrors = useTranslations("errors")` -> tErrors("CODE"), tErrors.rich("CODE").
+  const translators = [
     ...source.matchAll(
-      /(?:useTranslations|getTranslations)\(\s*["']([^"']+)["']\s*\)/g,
+      /const\s+(\w+)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\(\s*["']([^"']+)["']\s*\)/g,
     ),
-  ].map((match) => match[1]);
-  const translationCalls = [
-    ...source.matchAll(/\bt\(\s*["']([^"']+)["']\s*\)/g),
-  ].map((match) => match[1]);
+  ];
 
-  for (const namespace of namespaces) {
-    for (const key of translationCalls) {
+  for (const [, variable, namespace] of translators) {
+    const calls = new RegExp(
+      `\\b${variable}(?:\\.(?:rich|markup|raw))?\\(\\s*["']([^"']+)["']`,
+      "g",
+    );
+
+    for (const [, key] of source.matchAll(calls)) {
       const fullKey = `${namespace}.${key}`;
       if (!polishKeys.has(fullKey)) {
         missingKeys.add(`${file}: ${fullKey}`);

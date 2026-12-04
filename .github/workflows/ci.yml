@@ -9,6 +9,12 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      # Build-time placeholders only: env is validated when modules load.
+      DATABASE_URL: "postgresql://vet_slot:unused@localhost:5432/vet_slot?schema=public"
+      DIRECT_URL: "postgresql://vet_slot:unused@localhost:5432/vet_slot?schema=public"
+      BETTER_AUTH_SECRET: "ci-build-placeholder-secret-not-used-anywhere"
+      BETTER_AUTH_URL: "http://localhost:3000"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -45,6 +51,10 @@ jobs:
     env:
       DATABASE_URL: "postgresql://vet_slot:local_vet_slot_password@localhost:5432/vet_slot?schema=public"
       DIRECT_URL: "postgresql://vet_slot:local_vet_slot_password@localhost:5432/vet_slot?schema=public"
+      BETTER_AUTH_SECRET: "ci-integration-test-secret-not-used-anywhere"
+      BETTER_AUTH_URL: "http://localhost:3000"
+      EMAIL_FROM: "noreply@vetslot.local"
+      LOG_LEVEL: "silent"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

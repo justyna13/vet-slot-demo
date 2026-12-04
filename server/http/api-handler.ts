@@ -1,0 +1,162 @@
+import type { z } from "zod";
+
+import { getServerEnv } from "../../lib/env";
+import {
+  requireRole,
+  requireStaff,
+  requireUser,
+  type UserRole,
+} from "../auth/guards";
+import { getSession, type AuthSession } from "../auth/session";
+import { logger } from "../logger";
+import { ApiError, errorResponse, toApiError } from "./errors";
+import { consumeRateLimit, type RateLimitRule } from "./rate-limit";
+import { getClientIp, isSameOriginRequest } from "./request";
+
+type AuthMode = "public" | "user" | "staff";
+
+type HandlerContext<TParams, TBody, TQuery, TAuth extends AuthMode> = {
+  request: Request;
+  params: TParams;
+  body: TBody;
+  query: TQuery;
+  session: TAuth extends "public" ? AuthSession | null : AuthSession;
+  ip: string;
+};
+
+type ApiHandlerOptions<
+  TParams extends z.ZodType,
+  TBody extends z.ZodType,
+  TQuery extends z.ZodType,
+  TAuth extends AuthMode,
+> = {
+  /** `staff` also enforces two-factor for the session. */
+  auth: TAuth;
+  roles?: UserRole[];
+  params?: TParams;
+  body?: TBody;
+  query?: TQuery;
+  /** Applied per user when signed in, otherwise per IP. */
+  rateLimit?: RateLimitRule;
+  handler: (
+    context: HandlerContext<
+      z.output<TParams>,
+      z.output<TBody>,
+      z.output<TQuery>,
+      TAuth
+    >,
+  ) => Promise<Response | unknown>;
+};
+
+type RouteContext = { params: Promise<Record<string, string | string[]>> };
+
+function getTrustedOrigins() {
+  const { BETTER_AUTH_URL } = getServerEnv();
+  return [new URL(BETTER_AUTH_URL ?? "http://localhost:3000").origin];
+}
+
+async function readJson(request: Request) {
+  const text = await request.text();
+
+  if (!text) {
+    return undefined;
+  }
+
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new ApiError(400, "VALIDATION_ERROR", "Request body must be JSON.");
+  }
+}
+
+/**
+ * Single wrapper for every `/api/v1` Route Handler (plan section 8):
+ * origin check -> authenticate -> authorize -> rate limit -> validate ->
+ * call handler -> map errors to the JSON error contract.
+ */
+export function apiHandler<
+  TParams extends z.ZodType = z.ZodUnknown,
+  TBody extends z.ZodType = z.ZodUnknown,
+  TQuery extends z.ZodType = z.ZodUnknown,
+  TAuth extends AuthMode = AuthMode,
+>(options: ApiHandlerOptions<TParams, TBody, TQuery, TAuth>) {
+  return async (request: Request, routeContext?: RouteContext) => {
+    try {
+      if (!isSameOriginRequest(request, getTrustedOrigins())) {
+        throw new ApiError(403, "FORBIDDEN", "Cross-origin request rejected.");
+      }
+
+      const rawSession = await getSession(request.headers);
+      let session: AuthSession | null = rawSession;
+
+      if (options.auth === "staff") {
+        session = requireStaff(
+          rawSession,
+          options.roles ?? ["reception", "admin"],
+        );
+      } else if (options.auth === "user") {
+        session = options.roles
+          ? requireRole(rawSession, ...options.roles)
+          : requireUser(rawSession);
+      }
+
+      const ip = getClientIp(request);
+
+      if (options.rateLimit) {
+        await consumeRateLimit(
+          options.rateLimit,
+          session ? `user:${session.user.id}` : `ip:${ip}`,
+        );
+      }
+
+      const url = new URL(request.url);
+      const params = options.params
+        ? options.params.parse(await routeContext?.params)
+        : await routeContext?.params;
+      const query = options.query
+        ? options.query.parse(Object.fromEntries(url.searchParams))
+        : undefined;
+      const body = options.body
+        ? options.body.parse(await readJson(request))
+        : undefined;
+
+      const result = await options.handler({
+        request,
+        params,
+        body,
+        query,
+        session: session as HandlerContext<
+          unknown,
+          unknown,
+          unknown,
+          TAuth
+        >["session"],
+        ip,
+      } as HandlerContext<
+        z.output<TParams>,
+        z.output<TBody>,
+        z.output<TQuery>,
+        TAuth
+      >);
+
+      if (result instanceof Response) {
+        return result;
+      }
+
+      return result === undefined
+        ? new Response(null, { status: 204 })
+        : Response.json(result);
+    } catch (error) {
+      const apiError = toApiError(error);
+
+      if (apiError.status >= 500) {
+        logger.error(
+          { err: error, path: new URL(request.url).pathname },
+          "API handler failed",
+        );
+      }
+
+      return errorResponse(apiError);
+    }
+  };
+}

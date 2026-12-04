@@ -10,6 +10,9 @@ import {
   RoomType,
   UserRole,
 } from "../generated/prisma/enums";
+import { hashPassword } from "better-auth/crypto";
+
+import { DEMO_USERS, getDemoPassword, isDemoMode } from "../server/auth/demo";
 import { prisma } from "../server/db/prisma";
 import { logger } from "../server/logger";
 
@@ -404,6 +407,18 @@ async function seed() {
     },
   ] as const;
 
+  const demoAccounts = isDemoMode()
+    ? await Promise.all(
+        Object.values(DEMO_USERS).map(async (user) => ({
+          id: `seed-account-${user.id}`,
+          userId: user.id,
+          providerId: "credential",
+          accountId: user.id,
+          password: await hashPassword(getDemoPassword(user.id)),
+        })),
+      )
+    : [];
+
   await prisma.$transaction(
     async (transaction) => {
       await transaction.reminder.updateMany({
@@ -442,6 +457,15 @@ async function seed() {
           where: { id: user.id },
           create: user,
           update: user,
+        });
+      }
+
+      // Demo mode only: password accounts for the one-click demo sign-in.
+      for (const account of demoAccounts) {
+        await transaction.account.upsert({
+          where: { id: account.id },
+          create: account,
+          update: { password: account.password },
         });
       }
 
