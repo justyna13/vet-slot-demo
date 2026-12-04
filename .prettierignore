@@ -1,0 +1,6 @@
+plan.md
+pnpm-lock.yaml
+pnpm-workspace.yaml
+.next/
+coverage/
+node_modules/

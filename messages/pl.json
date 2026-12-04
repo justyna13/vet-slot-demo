@@ -1,0 +1,21 @@
+{
+  "common": {
+    "appName": "VetSlot",
+    "metaDescription": "System rezerwacji wizyt w przychodni weterynaryjnej."
+  },
+  "nav": {},
+  "landing": {
+    "eyebrow": "Opieka weterynaryjna",
+    "title": "Umów wizytę u weterynarza",
+    "description": "Wygodnie znajdź termin dopasowany do potrzeb Twojego pupila."
+  },
+  "auth": {},
+  "booking": {},
+  "account": {},
+  "staff": {},
+  "admin": {},
+  "errors": {},
+  "visitTypes": {},
+  "emails": {},
+  "validation": {}
+}

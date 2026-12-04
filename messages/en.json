@@ -1,0 +1,21 @@
+{
+  "common": {
+    "appName": "VetSlot",
+    "metaDescription": "Veterinary clinic appointment booking."
+  },
+  "nav": {},
+  "landing": {
+    "eyebrow": "Veterinary care",
+    "title": "Book a veterinary visit",
+    "description": "Find a convenient appointment that fits your pet's needs."
+  },
+  "auth": {},
+  "booking": {},
+  "account": {},
+  "staff": {},
+  "admin": {},
+  "errors": {},
+  "visitTypes": {},
+  "emails": {},
+  "validation": {}
+}
