@@ -25,3 +25,34 @@ jobs:
       - run: pnpm test
       - run: pnpm i18n:check
       - run: pnpm build
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: vet_slot
+          POSTGRES_USER: vet_slot
+          POSTGRES_PASSWORD: local_vet_slot_password
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U vet_slot -d vet_slot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: "postgresql://vet_slot:local_vet_slot_password@localhost:5432/vet_slot?schema=public"
+      DIRECT_URL: "postgresql://vet_slot:local_vet_slot_password@localhost:5432/vet_slot?schema=public"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:int

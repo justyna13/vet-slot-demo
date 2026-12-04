@@ -1,0 +1,386 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  client
+  reception
+  admin
+
+  @@map("user_role")
+}
+
+enum PetSpecies {
+  dog
+  cat
+  rabbit
+  rodent
+  bird
+  reptile
+  other
+
+  @@map("pet_species")
+}
+
+enum PetSex {
+  male
+  female
+  unknown
+
+  @@map("pet_sex")
+}
+
+enum RoomType {
+  consultation
+  procedure
+  xray
+
+  @@map("room_type")
+}
+
+enum AppointmentStatus {
+  confirmed
+  completed
+  cancelled
+  no_show
+
+  @@map("appointment_status")
+}
+
+enum AppointmentEventType {
+  created
+  rescheduled
+  status_changed
+  cancelled
+  note_updated
+
+  @@map("appointment_event_type")
+}
+
+enum ReminderKind {
+  appointment_day_before
+  vaccination_due
+  booking_confirmation
+  cancellation
+  reschedule
+
+  @@map("reminder_kind")
+}
+
+enum ReminderStatus {
+  pending
+  sent
+  failed
+  skipped
+
+  @@map("reminder_status")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false) @map("email_verified")
+  role          UserRole @default(client)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  profile                 ClientProfile?
+  createdClientProfiles   ClientProfile[]    @relation("ClientProfileCreatedBy")
+  recordedConsentProfiles ClientProfile[]    @relation("ClientProfileConsentRecordedBy")
+  createdAppointments     Appointment[]      @relation("AppointmentCreatedBy")
+  cancelledAppointments   Appointment[]      @relation("AppointmentCancelledBy")
+  appointmentEvents       AppointmentEvent[] @relation("AppointmentEventActor")
+  createdVaccinations     Vaccination[]      @relation("VaccinationCreatedBy")
+  auditEntries            AuditLog[]         @relation("AuditActor")
+
+  @@map("user")
+}
+
+model ClientProfile {
+  id                  String    @id @default(cuid())
+  userId              String    @unique @map("user_id")
+  firstName           String?   @map("first_name")
+  lastName            String?   @map("last_name")
+  phone               String?
+  privacyAcceptedAt   DateTime? @map("privacy_accepted_at") @db.Timestamptz(3)
+  marketingConsent    Boolean   @default(false) @map("marketing_consent")
+  createdByStaffId    String?   @map("created_by_staff_id")
+  consentRecordedById String?   @map("consent_recorded_by_id")
+  anonymizedAt        DateTime? @map("anonymized_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user              User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdByStaff    User?         @relation("ClientProfileCreatedBy", fields: [createdByStaffId], references: [id], onDelete: Restrict)
+  consentRecordedBy User?         @relation("ClientProfileConsentRecordedBy", fields: [consentRecordedById], references: [id], onDelete: Restrict)
+  pets              Pet[]
+  appointments      Appointment[]
+
+  @@map("client_profiles")
+}
+
+model Pet {
+  id        String     @id @default(cuid())
+  clientId  String     @map("client_id")
+  name      String
+  species   PetSpecies
+  breed     String?
+  sex       PetSex     @default(unknown)
+  birthDate DateTime?  @map("birth_date") @db.Date
+  notes     String?
+  deletedAt DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client       ClientProfile @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  appointments Appointment[]
+  vaccinations Vaccination[]
+
+  @@index([clientId])
+  @@map("pets")
+}
+
+model ClinicSettings {
+  id                    String   @id @default("singleton")
+  name                  String
+  timezone              String   @default("Europe/Warsaw")
+  slotStepMin           Int      @default(15) @map("slot_step_min")
+  cancellationWindowH   Int      @default(24) @map("cancellation_window_h")
+  bookingHorizonDays    Int      @default(60) @map("booking_horizon_days")
+  minNoticeMin          Int      @default(120) @map("min_notice_min")
+  maxActiveAppointments Int      @default(5) @map("max_active_appointments")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("clinic_settings")
+}
+
+model Specialization {
+  id         String                 @id @default(cuid())
+  code       String                 @unique
+  doctors    DoctorSpecialization[]
+  visitTypes VisitType[]
+
+  @@map("specializations")
+}
+
+model Doctor {
+  id          String   @id @default(cuid())
+  displayName String   @map("display_name")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  specializations DoctorSpecialization[]
+  workingHours    WorkingHours[]
+  timeOff         DoctorTimeOff[]
+  appointments    Appointment[]
+
+  @@map("doctors")
+}
+
+model DoctorSpecialization {
+  doctorId         String @map("doctor_id")
+  specializationId String @map("specialization_id")
+
+  doctor         Doctor         @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  specialization Specialization @relation(fields: [specializationId], references: [id], onDelete: Cascade)
+
+  @@id([doctorId, specializationId])
+  @@map("doctor_specializations")
+}
+
+model Room {
+  id     String   @id @default(cuid())
+  name   String
+  type   RoomType
+  active Boolean  @default(true)
+
+  blocks       RoomBlock[]
+  appointments Appointment[]
+
+  @@map("rooms")
+}
+
+model VisitType {
+  id                       String   @id @default(cuid())
+  code                     String   @unique
+  durationMin              Int      @map("duration_min")
+  bufferMin                Int      @default(0) @map("buffer_min")
+  roomType                 RoomType @map("room_type")
+  requiredSpecializationId String?  @map("required_specialization_id")
+  priceCents               Int      @map("price_cents")
+  active                   Boolean  @default(true)
+
+  requiredSpecialization Specialization? @relation(fields: [requiredSpecializationId], references: [id], onDelete: Restrict)
+  appointments           Appointment[]
+
+  @@map("visit_types")
+}
+
+model WorkingHours {
+  id        String   @id @default(cuid())
+  doctorId  String   @map("doctor_id")
+  weekday   Int
+  startTime DateTime @map("start_time") @db.Time(0)
+  endTime   DateTime @map("end_time") @db.Time(0)
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, weekday, startTime])
+  @@index([doctorId, weekday])
+  @@map("working_hours")
+}
+
+model DoctorTimeOff {
+  id       String   @id @default(cuid())
+  doctorId String   @map("doctor_id")
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime @map("ends_at") @db.Timestamptz(3)
+  reason   String
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, startsAt, endsAt])
+  @@map("doctor_time_off")
+}
+
+model RoomBlock {
+  id       String   @id @default(cuid())
+  roomId   String   @map("room_id")
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime @map("ends_at") @db.Timestamptz(3)
+  reason   String
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, startsAt, endsAt])
+  @@map("room_blocks")
+}
+
+model Appointment {
+  id                 String            @id @default(cuid())
+  clientId           String            @map("client_id")
+  petId              String            @map("pet_id")
+  visitTypeId        String            @map("visit_type_id")
+  doctorId           String            @map("doctor_id")
+  roomId             String            @map("room_id")
+  startsAt           DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt             DateTime          @map("ends_at") @db.Timestamptz(3)
+  occupiedUntil      DateTime          @map("occupied_until") @db.Timestamptz(3)
+  status             AppointmentStatus @default(confirmed)
+  isUrgent           Boolean           @default(false) @map("is_urgent")
+  reason             String?
+  staffNote          String?           @map("staff_note")
+  createdById        String            @map("created_by")
+  cancelledById      String?           @map("cancelled_by")
+  cancelledAt        DateTime?         @map("cancelled_at") @db.Timestamptz(3)
+  cancellationReason String?           @map("cancellation_reason")
+  version            Int               @default(1)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  client       ClientProfile      @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  pet          Pet                @relation(fields: [petId], references: [id], onDelete: Restrict)
+  visitType    VisitType          @relation(fields: [visitTypeId], references: [id], onDelete: Restrict)
+  doctor       Doctor             @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  room         Room               @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  createdBy    User               @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  cancelledBy  User?              @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
+  events       AppointmentEvent[]
+  reminders    Reminder[]
+  vaccinations Vaccination[]
+
+  @@index([startsAt])
+  @@index([clientId, startsAt])
+  @@index([doctorId, startsAt])
+  @@index([roomId, startsAt])
+  @@map("appointments")
+}
+
+model AppointmentEvent {
+  id            String               @id @default(cuid())
+  appointmentId String               @map("appointment_id")
+  actorId       String               @map("actor_id")
+  type          AppointmentEventType
+  before        Json?                @db.JsonB
+  after         Json?                @db.JsonB
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  actor       User        @relation("AppointmentEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([appointmentId])
+  @@map("appointment_events")
+}
+
+model Vaccination {
+  id             String    @id @default(cuid())
+  petId          String    @map("pet_id")
+  vaccineName    String    @map("vaccine_name")
+  administeredOn DateTime  @map("administered_on") @db.Date
+  nextDueOn      DateTime? @map("next_due_on") @db.Date
+  appointmentId  String?   @map("appointment_id")
+  createdById    String    @map("created_by")
+
+  pet         Pet          @relation(fields: [petId], references: [id], onDelete: Restrict)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  createdBy   User         @relation("VaccinationCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  reminders   Reminder[]
+
+  @@index([petId])
+  @@map("vaccinations")
+}
+
+model Reminder {
+  id            String         @id @default(cuid())
+  kind          ReminderKind
+  appointmentId String?        @map("appointment_id")
+  vaccinationId String?        @map("vaccination_id")
+  toEmail       String         @map("to_email")
+  sendAt        DateTime       @map("send_at") @db.Timestamptz(3)
+  sentAt        DateTime?      @map("sent_at") @db.Timestamptz(3)
+  status        ReminderStatus @default(pending)
+  attempts      Int            @default(0)
+  lastError     String?        @map("last_error")
+
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  vaccination Vaccination? @relation(fields: [vaccinationId], references: [id], onDelete: Cascade)
+
+  @@unique([kind, appointmentId])
+  @@unique([kind, vaccinationId])
+  @@index([status, sendAt])
+  @@map("reminders")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?  @map("actor_id")
+  action    String
+  entity    String
+  entityId  String   @map("entity_id")
+  ip        String?
+  userAgent String?  @map("user_agent")
+  metadata  Json?    @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_log")
+}
+
+model RateLimit {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+
+  @@map("rate_limits")
+}
