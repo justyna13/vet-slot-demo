@@ -89,6 +89,28 @@
       "subject": "Potwierdź adres e-mail w VetSlot",
       "intro": "Dziękujemy za rejestrację w VetSlot. Potwierdź adres e-mail, aby móc się zalogować.",
       "action": "Potwierdź adres e-mail"
+    },
+    "reminders": {
+      "bookingConfirmation": {
+        "subject": "Potwierdzenie wizyty – {clinic}",
+        "body": "Twoja wizyta w {clinic} została potwierdzona na {date}, godz. {time}."
+      },
+      "appointmentDayBefore": {
+        "subject": "Przypomnienie o jutrzejszej wizycie – {clinic}",
+        "body": "Przypominamy o wizycie w {clinic} jutro, {date}, godz. {time}."
+      },
+      "reschedule": {
+        "subject": "Zmiana terminu wizyty – {clinic}",
+        "body": "Twoja wizyta w {clinic} została przeniesiona na {date}, godz. {time}."
+      },
+      "cancellation": {
+        "subject": "Odwołanie wizyty – {clinic}",
+        "body": "Twoja wizyta w {clinic} zaplanowana na {date}, godz. {time} została odwołana."
+      },
+      "vaccinationDue": {
+        "subject": "Zbliża się termin szczepienia – {clinic}",
+        "body": "{date} przypada termin kolejnego szczepienia Twojego zwierzęcia. Zapraszamy do umówienia wizyty w {clinic}."
+      }
     }
   },
   "validation": {}

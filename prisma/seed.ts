@@ -14,7 +14,13 @@ import { hashPassword } from "better-auth/crypto";
 
 import { DEMO_USERS, getDemoPassword, isDemoMode } from "../server/auth/demo";
 import { prisma } from "../server/db/prisma";
+import {
+  dayBeforeSendAt,
+  vaccinationSendAt,
+} from "../server/reminders/schedule";
 import { logger } from "../server/logger";
+
+const CLINIC_TIMEZONE = "Europe/Warsaw";
 
 const specializations = [
   { id: "seed-specialization-general", code: "general" },
@@ -443,7 +449,7 @@ async function seed() {
         },
         update: {
           name: "VetSlot Demo Clinic",
-          timezone: "Europe/Warsaw",
+          timezone: CLINIC_TIMEZONE,
           slotStepMin: 15,
           cancellationWindowH: 24,
           bookingHorizonDays: 60,
@@ -733,7 +739,10 @@ async function seed() {
           update: confirmationReminder,
         });
 
-        const sendAt = new Date(appointment.startsAt.getTime() - 86_400_000);
+        // 18:00 clinic time on the local day before (plan 7.7).
+        const sendAt = new Date(
+          dayBeforeSendAt(appointment.startsAt.getTime(), CLINIC_TIMEZONE),
+        );
         const dayBeforeReminder = {
           kind: ReminderKind.appointment_day_before,
           appointmentId: appointment.id,
@@ -771,10 +780,12 @@ async function seed() {
           (user) => user.id === petOwner.userId,
         )!;
         const dueDate = utcDateAt(now, vaccination.nextDueOffset);
-        const sendAt = utcDateAt(
-          new Date(dueDate.getTime() - 7 * 86_400_000),
-          0,
-          9,
+        // 09:00 clinic time seven calendar days before the due date (plan 7.7).
+        const sendAt = new Date(
+          vaccinationSendAt(
+            dueDate.toISOString().slice(0, 10),
+            CLINIC_TIMEZONE,
+          ),
         );
         const reminderData = {
           kind: ReminderKind.vaccination_due,

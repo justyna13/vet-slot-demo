@@ -109,3 +109,53 @@ export async function enqueueCancellationReminders(
   await skipPendingReminders(db, target.appointmentId);
   await arm(db, ReminderKind.cancellation, target, now);
 }
+
+/**
+ * Vaccination record with `next_due_on`: one `vaccination_due` reminder at
+ * 09:00 clinic time seven days before the due date (skipped when that is
+ * already past). Re-arms the existing row when the due date changes.
+ */
+export async function enqueueVaccinationReminder(
+  db: Db,
+  target: { vaccinationId: string; nextDueOn: string | null; toEmail: string },
+  zone: string,
+  now: Date,
+) {
+  const where = {
+    kind_vaccinationId: {
+      kind: ReminderKind.vaccination_due,
+      vaccinationId: target.vaccinationId,
+    },
+  };
+  const sendAt = target.nextDueOn
+    ? vaccinationSendAt(target.nextDueOn, zone)
+    : null;
+  if (sendAt === null || sendAt <= now.getTime()) {
+    await db.reminder.updateMany({
+      where: {
+        kind: ReminderKind.vaccination_due,
+        vaccinationId: target.vaccinationId,
+        status: ReminderStatus.pending,
+      },
+      data: { status: ReminderStatus.skipped },
+    });
+    return;
+  }
+  const pending = {
+    toEmail: target.toEmail,
+    sendAt: new Date(sendAt),
+    sentAt: null,
+    status: ReminderStatus.pending,
+    attempts: 0,
+    lastError: null,
+  };
+  await db.reminder.upsert({
+    where,
+    create: {
+      kind: ReminderKind.vaccination_due,
+      vaccinationId: target.vaccinationId,
+      ...pending,
+    },
+    update: pending,
+  });
+}

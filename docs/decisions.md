@@ -106,3 +106,12 @@
 - `createPet` (`server/pets/`) is shared by staff (any active client) and clients (own profile only; other profiles are `404`). Anonymised clients are `404`. A birth date in the future is `400`. Every pet creation writes `pet.created` to the audit log.
 - The `Actor` type moved to `server/auth/actor.ts`, so services outside `appointments/` use it without importing booking code.
 - The per-staff rate limit on account creation (7.9 step 6) belongs to the API route in stage 4 (`apiHandler` `rateLimit`).
+
+## ADR-013: Reminder sender
+
+- Status: accepted.
+- `sendDueReminders` (`server/reminders/send.ts`) is the cron-callable sender; the bearer-protected endpoint is added in stage 4. Each due reminder is handled in its own short transaction holding a `FOR UPDATE SKIP LOCKED` row lock during the send, so overlapping runs never pick the same row and a sent row is never picked again (tested with four parallel runs). Delivery is at-least-once: a crash between the SMTP call and the commit resends that one reminder.
+- A failure increments `attempts`, stores `last_error` and retries after `attempts x 5 min`; the third failure marks the row `failed`.
+- Reminders that are no longer relevant are marked `skipped` instead of sent: visit no longer `confirmed` or already started (confirmation, day-before, reschedule), visit not cancelled (cancellation), no due date (vaccination), empty address (anonymised).
+- E-mail content is limited to the clinic name, date and time (7.7). The texts live in `messages/*.json` under `emails.reminders`; HTML templates and the activation hint for staff-created accounts come in stage 8.
+- `enqueueVaccinationReminder` queues `vaccination_due` at 09:00 clinic time seven calendar days before `next_due_on`; the vaccination service (stage 4) calls it. The seed now uses the same functions for its reminder times.
