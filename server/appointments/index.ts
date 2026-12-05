@@ -3,6 +3,7 @@ export {
   cancelAppointment,
   changeAppointmentStatus,
   rescheduleAppointment,
+  updateStaffNote,
 } from "./change";
 export { createUrgentAppointment, type UrgentConflict } from "./urgent";
 export type { Actor, ActorRole } from "./rules";

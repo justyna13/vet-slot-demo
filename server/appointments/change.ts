@@ -35,7 +35,9 @@ import {
   cancelAppointmentSchema,
   changeStatusSchema,
   rescheduleAppointmentSchema,
+  updateStaffNoteSchema,
   type CancelAppointmentInput,
+  type UpdateStaffNoteInput,
   type ChangeStatusInput,
   type RescheduleAppointmentInput,
 } from "./schemas";
@@ -155,6 +157,7 @@ export async function rescheduleAppointment(
 ): Promise<AppointmentDto> {
   const input = rescheduleAppointmentSchema.parse(rawInput);
   const now = options.now ?? new Date();
+  if (input.roomId && !isStaff(actor)) throw new ApiError(403, "FORBIDDEN");
 
   const updated = await prisma.$transaction(async (tx) => {
     const settings = await loadClinicSettings(tx);
@@ -192,9 +195,17 @@ export async function rescheduleAppointment(
     const { durationMin, bufferMin } = context.visitType;
     const endsAt = new Date(input.startsAt.getTime() + durationMin * 60_000);
     const occupiedUntil = new Date(endsAt.getTime() + bufferMin * 60_000);
-    const roomIds = check.roomIds.includes(current.roomId)
+    let roomIds = check.roomIds.includes(current.roomId)
       ? [current.roomId, ...check.roomIds.filter((r) => r !== current.roomId)]
       : check.roomIds;
+    if (input.roomId) {
+      if (!roomIds.includes(input.roomId)) {
+        throw conflict("SLOT_TAKEN", "The requested room is not free.", {
+          reason: "NO_ROOM",
+        });
+      }
+      roomIds = [input.roomId];
+    }
 
     const moved = await writeWithRoomFallback(tx, roomIds, (roomId) =>
       updateWithVersion(tx, id, current.version, {
@@ -276,6 +287,40 @@ export async function changeAppointmentStatus(
       entity: "appointments",
       entityId: id,
       metadata: { from: current.status, to: changed.status },
+    });
+    return changed;
+  }, TRANSACTION_OPTIONS);
+
+  return toAppointmentDto(updated, "staff");
+}
+
+/** Staff note on a visit; writes a `note_updated` event (plan 6.2). */
+export async function updateStaffNote(
+  id: string,
+  rawInput: UpdateStaffNoteInput,
+  actor: Actor,
+): Promise<AppointmentDto> {
+  if (!isStaff(actor)) throw new ApiError(403, "FORBIDDEN");
+  const input = updateStaffNoteSchema.parse(rawInput);
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const current = await loadForChange(tx, id, actor);
+    assertVersion(input.version, current.version);
+    const changed = await updateWithVersion(tx, id, current.version, {
+      staffNote: input.staffNote || null,
+    });
+    await writeEvent(tx, {
+      appointmentId: id,
+      actorId: actor.userId,
+      type: AppointmentEventType.note_updated,
+      before: { staffNote: current.staffNote },
+      after: { staffNote: changed.staffNote },
+    });
+    await writeAudit(tx, {
+      actorId: actor.userId,
+      action: "appointment.note_updated",
+      entity: "appointments",
+      entityId: id,
     });
     return changed;
   }, TRANSACTION_OPTIONS);

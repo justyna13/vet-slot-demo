@@ -12,3 +12,9 @@ export {
   type ProfileDto,
   type UpdateProfileInput,
 } from "./profile";
+export {
+  getClientCard,
+  searchClients,
+  searchClientsQuerySchema,
+  type SearchClientsQuery,
+} from "./search";

@@ -29,6 +29,8 @@ export const rescheduleAppointmentSchema = z.object({
   startsAt: instant,
   /** Defaults to the current doctor. */
   doctorId: id.optional(),
+  /** Staff only: a specific room (must be free); otherwise chosen automatically. */
+  roomId: id.optional(),
   version: z.number().int().positive().optional(),
 });
 export type RescheduleAppointmentInput = z.input<
@@ -49,3 +51,9 @@ export const urgentAppointmentSchema = z.object({
   reason: z.string().trim().max(500).optional(),
 });
 export type UrgentAppointmentInput = z.input<typeof urgentAppointmentSchema>;
+
+export const updateStaffNoteSchema = z.object({
+  staffNote: z.string().trim().max(2000).nullable(),
+  version: z.number().int().positive(),
+});
+export type UpdateStaffNoteInput = z.input<typeof updateStaffNoteSchema>;

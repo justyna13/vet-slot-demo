@@ -246,7 +246,7 @@ export const rescheduleOwnAppointment = endpoint({
   summary: "Move an own visit (at least cancellation_window_h before it)",
   tag: "Client",
   params: idParams,
-  body: rescheduleAppointmentSchema,
+  body: rescheduleAppointmentSchema.omit({ roomId: true }),
   errors: [
     "NOT_FOUND",
     "INVALID_TRANSITION",
