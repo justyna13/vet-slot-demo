@@ -60,3 +60,13 @@
 - Status: accepted.
 - `proxy.ts` sets a per-request nonce and a strict `script-src 'nonce-…' 'strict-dynamic'` policy; all pages are rendered dynamically. `style-src` allows inline styles because React and next-themes write `style` attributes (no script execution risk).
 - Static headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS in production) are set in `next.config.ts`.
+
+## ADR-009: Time handling and interval arithmetic
+
+- Status: accepted.
+- Luxon (pinned) handles time zones. The clinic time zone is always passed in from `clinic_settings.timezone`; it is never hardcoded. Helpers live in `server/time/clinic-time.ts` and do not import Prisma or Next.js, so availability and reminders share them.
+- Instants are epoch milliseconds in UTC, calendar dates are clinic-local `YYYY-MM-DD` strings (strictly validated), and times of day are minutes after local midnight. Day arithmetic uses calendar days, never multiples of 24 h.
+- Intervals (`server/availability/intervals.ts`) are half-open `[start, end)`, like PostgreSQL `tstzrange`, so adjacent visits do not overlap. Normalized lists merge touching intervals: working hours 08:00-12:00 + 12:00-16:00 allow a visit across 12:00.
+- DST policy: a non-existent local time (spring-forward gap) resolves to the first instant after the gap (02:30 -> 03:00); an ambiguous local time (fall-back) resolves to its earlier occurrence. Luxon's own default for ambiguous times is the later occurrence, so the conversion is implemented explicitly and covered by tests.
+- Prisma `@db.Time` values are Dates on 1970-01-01 UTC and are read with UTC getters, so the server's time zone does not matter (the unit suite passes with `TZ=UTC` and `TZ=America/New_York`).
+- Coverage (`pnpm test:coverage`) is measured on domain directories only, with an 85% line threshold.

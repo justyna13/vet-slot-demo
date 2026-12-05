@@ -10,5 +10,19 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
     clearMocks: true,
+    coverage: {
+      provider: "v8",
+      // Domain code only (plan section 13: >= 85% lines); not auth/http/db.
+      include: [
+        "server/time/**",
+        "server/availability/**",
+        "server/appointments/**",
+        "server/clients/**",
+        "server/pets/**",
+        "server/reminders/**",
+      ],
+      reporter: ["text", "html"],
+      thresholds: { lines: 85 },
+    },
   },
 });
