@@ -5,23 +5,10 @@
  */
 import { AppointmentStatus } from "../../generated/prisma/enums";
 import type { SlotCheck } from "../availability/compute";
+import { isStaff, type Actor } from "../auth/actor";
 import { ApiError } from "../http/errors";
 
-export type ActorRole = "client" | "reception" | "admin";
-
-/**
- * Who performs an action. `clientId` is the actor's own client profile and
- * is required for the `client` role.
- */
-export type Actor = {
-  userId: string;
-  role: ActorRole;
-  clientId?: string;
-};
-
-export function isStaff(actor: Actor): boolean {
-  return actor.role === "reception" || actor.role === "admin";
-}
+export { isStaff, type Actor, type ActorRole } from "../auth/actor";
 
 export function notFound(what = "Appointment"): ApiError {
   return new ApiError(404, "NOT_FOUND", `${what} not found.`);

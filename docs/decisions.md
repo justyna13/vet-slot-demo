@@ -95,3 +95,14 @@
 - Reminders: `reminders` is unique per (kind, appointment), so "skip pending and enqueue new ones" is implemented as skipping pending rows and re-arming (upserting) the row of the kind to pending with a new `send_at`. The day-before reminder is 18:00 clinic time on the previous local day and is skipped when already in the past. Completing or marking a no-show skips pending reminders.
 - Urgent visits (7.6) ignore the slot grid, working hours, min notice and horizon, but not doctor time off, room blocks, the pet's other visits or the database constraints. `409 CONFLICTS_PRESENT` lists the blocking visits (`kind: doctor` always, `kind: room` when no suitable room is free) with their `version`, so reception can reschedule them. Urgent visits cannot start before today's local midnight.
 - Transactions use `maxWait` 15 s and `timeout` 30 s so that parallel bookings queue for a connection rather than fail.
+
+## ADR-012: Staff-created clients and pets
+
+- Status: accepted.
+- `createClientByStaff` (`server/clients/`) writes the user (role `client`, `emailVerified = false`, no `account` row, so no password), the `client_profiles` row (`created_by_staff_id`, `consent_recorded_by_id`, `privacy_accepted_at`) and the audit entry `client.created_by_staff` in one plain Prisma transaction. It does not use Better Auth's admin plugin, so Better Auth's user-create hooks do not run; the service sets the role and creates the profile itself.
+- E-mails are trimmed and lowercased before the duplicate check and the insert, like Better Auth does on sign-up and lookup, so the reset-password activation finds the account.
+- An existing e-mail returns `409 EMAIL_ALREADY_REGISTERED` with `details.clientId` only when the existing account is a client. A race between two receptionists is decided by the unique index (`P2002`) and mapped to the same error.
+- Both checkboxes are required as literal `true` (`privacyConsent`, `emailReadBack`).
+- `createPet` (`server/pets/`) is shared by staff (any active client) and clients (own profile only; other profiles are `404`). Anonymised clients are `404`. A birth date in the future is `400`. Every pet creation writes `pet.created` to the audit log.
+- The `Actor` type moved to `server/auth/actor.ts`, so services outside `appointments/` use it without importing booking code.
+- The per-staff rate limit on account creation (7.9 step 6) belongs to the API route in stage 4 (`apiHandler` `rateLimit`).
