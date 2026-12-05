@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "tsx scripts/test-integration.ts --coverage",
     "test:int": "tsx scripts/test-integration.ts",
     "test:e2e": "playwright test",
     "i18n:check": "node scripts/check-i18n.mjs",

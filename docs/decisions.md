@@ -69,4 +69,16 @@
 - Intervals (`server/availability/intervals.ts`) are half-open `[start, end)`, like PostgreSQL `tstzrange`, so adjacent visits do not overlap. Normalized lists merge touching intervals: working hours 08:00-12:00 + 12:00-16:00 allow a visit across 12:00.
 - DST policy: a non-existent local time (spring-forward gap) resolves to the first instant after the gap (02:30 -> 03:00); an ambiguous local time (fall-back) resolves to its earlier occurrence. Luxon's own default for ambiguous times is the later occurrence, so the conversion is implemented explicitly and covered by tests.
 - Prisma `@db.Time` values are Dates on 1970-01-01 UTC and are read with UTC getters, so the server's time zone does not matter (the unit suite passes with `TZ=UTC` and `TZ=America/New_York`).
-- Coverage (`pnpm test:coverage`) is measured on domain directories only, with an 85% line threshold.
+- Coverage is measured on domain directories only, with an 85% line threshold (see ADR-010).
+
+## ADR-010: Availability rules
+
+- Status: accepted.
+- The algorithm is split into a pure part (`server/availability/compute.ts`, unit-tested) and a loader (`load.ts`, which accepts a transaction client so booking can re-check inside its transaction). `checkSlot` validates one requested start for one doctor and returns the free rooms; booking (step 3) uses it.
+- Slot grid: every `slot_step_min` from clinic-local midnight of the date (so :00/:15/:30/:45 local; on DST days the grid has 92 or 100 steps). A requested start off the grid is rejected (`OFF_GRID`).
+- Occupancy: the doctor and the room are blocked for `[start, start + duration + buffer)`; the pet only for `[start, start + duration)`, matching the exclusion constraints. Room blocks and doctor time off are subtracted; `cancelled` and `no_show` visits do not block.
+- Window: clients get `start >= now + min_notice_min` and a local date not later than `today + booking_horizon_days`. Staff may book any start that is not in the past, also beyond the horizon (follow-ups months ahead).
+- Rooms are tried in a deterministic order (name, then id). Doctors in a slot are listed by display name.
+- Clients may pass only their own pet and their own appointment as `excludeAppointmentId`; otherwise `404 NOT_FOUND`. An impossible date returns `400 VALIDATION_ERROR`, an unknown or inactive visit type `404 NOT_FOUND`, a doctor without the required specialization an empty list.
+- The golden integration test uses a fixed future date with fixture bookings and an injected `now`, because the seed's appointments are relative to the current date.
+- Coverage: `pnpm test:coverage` runs unit and integration tests together (it prepares the test database like `pnpm test:int`), so services that need the database count toward the 85% threshold. CI runs it in the integration job.

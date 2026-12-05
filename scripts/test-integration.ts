@@ -96,8 +96,12 @@ async function runIntegrationTests() {
     }
   }
 
+  const vitestArgs = process.argv.includes("--coverage")
+    ? ["--config", "vitest.coverage.config.mts", "--coverage"]
+    : ["--config", "vitest.integration.config.mts"];
+
   process.exitCode = await runPnpm(
-    ["exec", "vitest", "run", "--config", "vitest.integration.config.mts"],
+    ["exec", "vitest", "run", ...vitestArgs],
     testEnv,
   );
 }
