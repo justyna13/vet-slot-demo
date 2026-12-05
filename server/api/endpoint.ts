@@ -32,6 +32,8 @@ export type ErrorCode =
   | "CANCELLATION_WINDOW_PASSED"
   | "BOOKING_LIMIT_REACHED"
   | "EMAIL_ALREADY_REGISTERED"
+  | "ALREADY_EXISTS"
+  | "IN_USE"
   | "RATE_LIMITED";
 
 type Context<P, Q, B, A extends AuthMode> = {

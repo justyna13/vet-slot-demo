@@ -129,3 +129,14 @@
 - Request bodies are parsed twice: by the endpoint (validation, typed input) and again by the service (which is also called directly). Schemas are therefore idempotent: instants accept an ISO string or a Date, optional texts accept null.
 - Client endpoints: a client reaches only their own profile, pets and visits; anything else is `404`, not `403`, so ids of other clients' data are not confirmed. Deleting a pet is a soft delete and is refused with `409 CONFLICTS_PRESENT` while it has upcoming confirmed visits. Staff reads of pets are audited (`pet.read`).
 - Staff endpoints: `PATCH /staff/appointments/{id}` changes exactly one kind of thing per request (status, staff note, or time/doctor/room) and always needs `version`; staff may pick a specific free room (`roomId`), clients may not. `POST /staff/clients` is limited to 30 accounts per staff member per hour (7.9 step 6). Client card reads are audited (`client.read`). The calendar returns at most 31 days and includes doctor time off or room blocks per group.
+
+## ADR-015: Admin configuration API
+
+- Status: accepted.
+- Plan section 3 gives reception read access to doctors, rooms, visit types and schedules. The `GET /admin/doctors|rooms|visit-types|specializations|working-hours|time-off|room-blocks` endpoints therefore allow both staff roles; every write and `/admin/settings` are admin-only. All of them require a two-factor session.
+- Every admin mutation writes its audit entry in the same transaction (`server/admin/shared.ts` `auditedWrite`). Updates record `{ changes: { field: { from, to } } }`.
+- Doctors, rooms and visit types that visits point to are never deleted: `DELETE` answers `409 IN_USE` and the admin sets `active: false` instead. A specialization required by a visit type cannot be deleted; doctors lose a deleted specialization.
+- Working intervals of one doctor and weekday must not overlap (`409 CONFLICTS_PRESENT` with the clashing intervals); touching intervals are allowed and merge. Times are clinic-local `HH:MM`.
+- Time off and room blocks do not move booked visits. Their create and update responses list the confirmed visits they overlap (`affectedAppointments`), so staff can reschedule them from the calendar.
+- The clinic time zone is read-only through the API: working hours are wall-clock times in it, so changing it would shift every schedule. The slot step must divide an hour.
+- Database errors that Prisma reports by code are mapped centrally: unique violation (`P2002`) to `409 ALREADY_EXISTS`, foreign-key violation (`P2003`) to `409 IN_USE`, missing row (`P2025`) to `404`. Services still check references first and answer `404` for an unknown id.

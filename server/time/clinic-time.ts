@@ -142,6 +142,19 @@ export function minutesToTimeOfDay(minutes: number): Date {
   return new Date(Date.UTC(1970, 0, 1, 0, minutes));
 }
 
+/** Minutes after midnight as `HH:MM`. */
+export function formatHhmm(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  return `${String(h).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+/** `HH:MM` (00:00-23:59) as minutes after midnight. */
+export function parseHhmm(value: string): number {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  if (!match) throw new RangeError(`Invalid time of day: ${value}`);
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
 export type WallClockRange = { startMin: number; endMin: number };
 
 /**

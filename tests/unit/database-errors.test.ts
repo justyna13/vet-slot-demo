@@ -56,5 +56,22 @@ describe("mapPostgresError", () => {
 
   it("leaves unrelated database errors unmapped", () => {
     expect(mapPostgresError({ code: "23505" })).toBeNull();
+    expect(mapPostgresError({ code: "P2034" })).toBeNull();
+    expect(mapPostgresError(new Error("boom"))).toBeNull();
+  });
+
+  it("maps Prisma unique, foreign-key and missing-row errors", () => {
+    expect(mapPostgresError({ code: "P2002" })).toMatchObject({
+      status: 409,
+      code: "ALREADY_EXISTS",
+    });
+    expect(mapPostgresError({ code: "P2003" })).toMatchObject({
+      status: 409,
+      code: "IN_USE",
+    });
+    expect(mapPostgresError({ code: "P2025" })).toMatchObject({
+      status: 404,
+      code: "NOT_FOUND",
+    });
   });
 });

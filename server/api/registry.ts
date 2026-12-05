@@ -4,6 +4,7 @@
  * (`pnpm api:routes`) are generated from this; a test checks they match.
  */
 import type { Endpoint } from "./endpoint";
+import * as adminCatalog from "./endpoints/admin-catalog";
 import * as adminUsers from "./endpoints/admin-users";
 import * as client from "./endpoints/client";
 import * as publicEndpoints from "./endpoints/public";
@@ -13,6 +14,7 @@ export const endpointGroups = {
   public: publicEndpoints,
   client,
   staff,
+  "admin-catalog": adminCatalog,
   "admin-users": adminUsers,
 } satisfies Record<string, Record<string, unknown>>;
 

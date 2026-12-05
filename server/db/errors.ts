@@ -89,12 +89,47 @@ export function exclusionConstraintOf(
   return name ? CONSTRAINTS[name] : "unknown";
 }
 
+/** Unique, foreign-key and missing-row errors that Prisma reports by code. */
+export class DatabaseConstraintError extends Error {
+  constructor(
+    readonly status: 404 | 409,
+    readonly code: "ALREADY_EXISTS" | "IN_USE" | "NOT_FOUND",
+    message: string,
+    cause: unknown,
+  ) {
+    super(message, { cause });
+    this.name = "DatabaseConstraintError";
+  }
+}
+
+const PRISMA_CODES = {
+  // 23505 unique_violation
+  P2002: [409, "ALREADY_EXISTS", "A record with this value already exists."],
+  // 23503 foreign_key_violation: services check references before writing,
+  // so in practice this is a delete of a row that is still referenced.
+  P2003: [409, "IN_USE", "The record is still referenced by other data."],
+  // Record to update or delete does not exist.
+  P2025: [404, "NOT_FOUND", "Not found."],
+} as const;
+
+function prismaCodeOf(error: unknown): keyof typeof PRISMA_CODES | null {
+  if (!isRecord(error) || typeof error.code !== "string") return null;
+  return error.code in PRISMA_CODES
+    ? (error.code as keyof typeof PRISMA_CODES)
+    : null;
+}
+
 export function mapPostgresError(
   error: unknown,
-): SlotTakenError | PetBusyError | null {
+): SlotTakenError | PetBusyError | DatabaseConstraintError | null {
   const constraint = exclusionConstraintOf(error);
-  if (constraint === null) return null;
-  return constraint === "pet"
-    ? new PetBusyError(error)
-    : new SlotTakenError(error);
+  if (constraint !== null) {
+    return constraint === "pet"
+      ? new PetBusyError(error)
+      : new SlotTakenError(error);
+  }
+  const code = prismaCodeOf(error);
+  if (code === null) return null;
+  const [status, apiCode, message] = PRISMA_CODES[code];
+  return new DatabaseConstraintError(status, apiCode, message, error);
 }

@@ -1,10 +1,7 @@
 /** Public clinic information (plan section 8, `GET /clinic`, `GET /visit-types`). */
 import { loadClinicSettings } from "../availability/load";
 import { prisma } from "../db/prisma";
-import { timeOfDayToMinutes } from "../time/clinic-time";
-
-const hhmm = (minutes: number) =>
-  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+import { formatHhmm as hhmm, timeOfDayToMinutes } from "../time/clinic-time";
 
 /**
  * Name, time zone and opening hours. Opening hours per ISO weekday span the
