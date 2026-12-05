@@ -27,6 +27,11 @@ export type SendRemindersOptions = {
   now?: Date;
   /** Maximum number of reminders handled in one run. */
   batchSize?: number;
+  /**
+   * Upper bound for one SMTP call; must stay well below the transaction
+   * timeout, otherwise a hung server would keep the row first in the queue.
+   */
+  sendTimeoutMs?: number;
   send?: (message: EmailMessage) => Promise<void>;
 };
 
@@ -48,12 +53,24 @@ const APPOINTMENT_KINDS_FOR_ACTIVE_VISIT = new Set<ReminderKind>([
   ReminderKind.reschedule,
 ]);
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`E-mail send timed out after ${ms} ms`)),
+      ms,
+    );
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 export async function sendDueReminders(
   options: SendRemindersOptions = {},
 ): Promise<SendRemindersResult> {
   const now = options.now ?? new Date();
   const batchSize = options.batchSize ?? 50;
   const send = options.send ?? sendEmail;
+  const sendTimeoutMs = options.sendTimeoutMs ?? 20_000;
   const settings = await loadClinicSettings(prisma);
   const result: SendRemindersResult = {
     sent: 0,
@@ -113,7 +130,7 @@ export async function sendDueReminders(
         const attempts = reminder.attempts + 1;
 
         try {
-          await send(message);
+          await withTimeout(send(message), sendTimeoutMs);
         } catch (error) {
           const final = attempts >= MAX_ATTEMPTS;
           await tx.reminder.update({

@@ -161,6 +161,33 @@ describe("sendDueReminders", () => {
     expect((await confirmation()).attempts).toBe(3);
   });
 
+  it("times out a hanging send, counts it as a failure and keeps the queue moving", async () => {
+    const hanging = await setup();
+    const fine = await setup();
+    const hangingVisit = await bookFor(hanging, "2028-05-16", "09:00");
+    await bookFor(fine, "2028-05-16", "10:00");
+    const box = mailbox();
+
+    await sendDueReminders({
+      now: new Date(NOW.getTime() + MIN),
+      batchSize: 500,
+      sendTimeoutMs: 50,
+      send: (message) =>
+        message.to === hanging.email
+          ? new Promise<void>(() => {}) // never settles
+          : box.send(message),
+    });
+
+    expect(
+      (await remindersOf(hangingVisit.id)).booking_confirmation,
+    ).toMatchObject({
+      status: "pending",
+      attempts: 1,
+      lastError: "E-mail send timed out after 50 ms",
+    });
+    expect(box.to(fine.email)).toHaveLength(1);
+  });
+
   it("skips reminders that are no longer relevant and sends the cancellation", async () => {
     const client = await setup();
     const kept = await bookFor(client, "2028-05-15", "09:00");
