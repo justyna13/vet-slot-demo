@@ -36,6 +36,7 @@ import { DEMO_USERS } from "../../server/auth/demo";
 import type { AuthSession } from "../../server/auth/session";
 import { prisma } from "../../server/db/prisma";
 import { banUser } from "../../server/users/manage";
+import { resetStaffTwoFactor, setUserRole } from "../../server/users/roles";
 import { call } from "./api-client";
 import { errorOf } from "./fixtures";
 
@@ -149,6 +150,8 @@ describe("demo staff limits", () => {
         ),
       () => updateSettings({ minNoticeMin: 0 }, demoAdmin),
       () => banUser(demoSession, "seed-user-client-2", { reason: "x" }),
+      () => setUserRole(demoSession, "seed-user-client-2", "admin"),
+      () => resetStaffTwoFactor(demoSession, "seed-user-client-2"),
     ];
     for (const attempt of restricted) {
       expect(await errorOf(Promise.resolve().then(attempt))).toMatchObject({

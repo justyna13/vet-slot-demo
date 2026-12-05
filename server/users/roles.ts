@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { UserRole } from "../../generated/prisma/enums";
 import { writeAudit } from "../audit";
-import { isDemoMode, isDemoUser } from "../auth/demo";
+import { assertNotDemoRestricted, isDemoMode, isDemoUser } from "../auth/demo";
 import {
   AuthorizationError,
   requireAdmin,
@@ -43,6 +43,7 @@ export async function setUserRole(
 ) {
   const actor = requireRecentAuthentication(requireAdmin(session));
   assertTargetIsMutable(actor, targetUserId);
+  assertNotDemoRestricted(actor.user.id);
 
   return prisma.$transaction(async (transaction) => {
     const target = await transaction.user.findUnique({
@@ -90,6 +91,7 @@ export async function resetStaffTwoFactor(
 ) {
   const actor = requireAdmin(session);
   assertTargetIsMutable(actor, targetUserId);
+  assertNotDemoRestricted(actor.user.id);
 
   await prisma.$transaction(async (transaction) => {
     const target = await transaction.user.findUnique({
