@@ -99,7 +99,8 @@ async function expectExclusionViolation(
     constraint,
   });
   expect(mapPostgresError(caughtError)).toMatchObject({
-    code: "SLOT_TAKEN",
+    code:
+      constraint === "appointments_no_pet_overlap" ? "PET_BUSY" : "SLOT_TAKEN",
     status: 409,
   });
 }

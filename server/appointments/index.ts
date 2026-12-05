@@ -1,0 +1,10 @@
+export { bookAppointment, type ServiceOptions } from "./book";
+export {
+  cancelAppointment,
+  changeAppointmentStatus,
+  rescheduleAppointment,
+} from "./change";
+export { createUrgentAppointment, type UrgentConflict } from "./urgent";
+export type { Actor, ActorRole } from "./rules";
+export type { AppointmentDto } from "./store";
+export * from "./schemas";

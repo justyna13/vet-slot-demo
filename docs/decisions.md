@@ -82,3 +82,16 @@
 - Clients may pass only their own pet and their own appointment as `excludeAppointmentId`; otherwise `404 NOT_FOUND`. An impossible date returns `400 VALIDATION_ERROR`, an unknown or inactive visit type `404 NOT_FOUND`, a doctor without the required specialization an empty list.
 - The golden integration test uses a fixed future date with fixture bookings and an injected `now`, because the seed's appointments are relative to the current date.
 - Coverage: `pnpm test:coverage` runs unit and integration tests together (it prepares the test database like `pnpm test:int`), so services that need the database count toward the 85% threshold. CI runs it in the integration job.
+
+## ADR-011: Appointment services (booking, changes, urgent visits)
+
+- Status: accepted.
+- Services live in `server/appointments/` and take a plain `Actor` (`userId`, `role`, `clientId` for clients) instead of a request or session. Inputs are validated with the Zod schemas in `schemas.ts`, which the API (stage 4) reuses.
+- Room fallback (7.3 step 3) uses one interactive Prisma transaction with `SAVEPOINT room_attempt` per room: a room conflict rolls back to the savepoint and tries the next room, a doctor conflict is `409 SLOT_TAKEN`, a pet conflict `409 PET_BUSY`. `exclusionConstraintOf` reads the constraint name from the driver error; `mapPostgresError` now maps the pet constraint to `PET_BUSY`.
+- The active-visit limit is protected by `pg_advisory_xact_lock(hashtext('booking-limit:<clientId>'))` inside the booking transaction, so parallel bookings of one client cannot exceed it (tested).
+- Self-service preconditions return `403 FORBIDDEN` with `details.reason` `EMAIL_NOT_VERIFIED` or `PROFILE_INCOMPLETE` (first name, last name and phone filled). An off-grid start or a start outside the client's window returns `400 VALIDATION_ERROR` with `details.reason`.
+- D-1: reschedule updates the row in place (times, doctor, room, `version`), preferring the current room, and writes a `rescheduled` event with before/after snapshots.
+- Optimistic locking: `version` is optional for cancel and reschedule (the version read inside the transaction is then used) and required for staff status changes. A mismatch is `409 VERSION_CONFLICT`.
+- Reminders: `reminders` is unique per (kind, appointment), so "skip pending and enqueue new ones" is implemented as skipping pending rows and re-arming (upserting) the row of the kind to pending with a new `send_at`. The day-before reminder is 18:00 clinic time on the previous local day and is skipped when already in the past. Completing or marking a no-show skips pending reminders.
+- Urgent visits (7.6) ignore the slot grid, working hours, min notice and horizon, but not doctor time off, room blocks, the pet's other visits or the database constraints. `409 CONFLICTS_PRESENT` lists the blocking visits (`kind: doctor` always, `kind: room` when no suitable room is free) with their `version`, so reception can reschedule them. Urgent visits cannot start before today's local midnight.
+- Transactions use `maxWait` 15 s and `timeout` 30 s so that parallel bookings queue for a connection rather than fail.
