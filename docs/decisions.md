@@ -116,3 +116,12 @@
 - Reminders that are no longer relevant are marked `skipped` instead of sent: visit no longer `confirmed` or already started (confirmation, day-before, reschedule), visit not cancelled (cancellation), no due date (vaccination), empty address (anonymised).
 - E-mail content is limited to the clinic name, date and time (7.7). The texts live in `messages/*.json` under `emails.reminders`; HTML templates and the activation hint for staff-created accounts come in stage 8.
 - `enqueueVaccinationReminder` queues `vaccination_due` at 09:00 clinic time seven calendar days before `next_due_on`; the vaccination service (stage 4) calls it. The seed now uses the same functions for its reminder times.
+
+## ADR-014: API endpoint definitions and OpenAPI
+
+- Status: accepted.
+- Every `/api/v1` endpoint is one `endpoint({...})` definition in `server/api/endpoints/*` (method, path, summary, auth, roles, Zod params/query/body, response schema, extra error codes, rate limit, handler). It builds the Route Handler through `apiHandler`, and `server/api/registry.ts` lists all of them. Route files only re-export `handle`.
+- The OpenAPI 3.1 document is generated from the registry with `z.toJSONSchema` and served as JSON at `GET /api/docs`. Error responses per endpoint combine the codes implied by its setup (validation, authentication, roles, two-factor, rate limit) with its own list. A test fails when a route file and the registry differ, so no endpoint can be undocumented.
+- Role-aware DTOs: `apiHandler` parses every result with the endpoint's response schema, which strips fields not in it (e.g. `staffNote` for clients). A result that does not match its schema is a `500`, never a `400`.
+- Handlers get an `Actor` resolved from the session (`server/auth/resolve-actor.ts`); a client without an active profile is `403`. Public endpoints never resolve it.
+- Integration tests call handlers through `tests/integration/api-client.ts` with real Better Auth sessions (staff enroll TOTP, so their sessions are two-factor verified).

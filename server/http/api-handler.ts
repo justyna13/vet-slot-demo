@@ -38,6 +38,13 @@ type ApiHandlerOptions<
   query?: TQuery;
   /** Applied per user when signed in, otherwise per IP. */
   rateLimit?: RateLimitRule;
+  /**
+   * Response schema. The handler's result is parsed with it, so fields that
+   * are not in the schema (e.g. staff-only fields for a client) are stripped.
+   */
+  response?: z.ZodType;
+  /** Success status for non-Response results (default 200; 204 when undefined). */
+  status?: 200 | 201;
   handler: (
     context: HandlerContext<
       z.output<TParams>,
@@ -143,9 +150,22 @@ export function apiHandler<
         return result;
       }
 
-      return result === undefined
-        ? new Response(null, { status: 204 })
-        : Response.json(result);
+      if (result === undefined) {
+        return new Response(null, { status: 204 });
+      }
+
+      let payload: unknown = result;
+      if (options.response) {
+        const parsed = await options.response.safeParseAsync(result);
+        if (!parsed.success) {
+          // A server bug, not a client error: never report it as 400.
+          throw new Error("Response does not match its schema.", {
+            cause: parsed.error,
+          });
+        }
+        payload = parsed.data;
+      }
+      return Response.json(payload, { status: options.status ?? 200 });
     } catch (error) {
       const apiError = toApiError(error);
 
