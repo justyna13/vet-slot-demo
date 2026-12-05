@@ -125,3 +125,6 @@
 - Role-aware DTOs: `apiHandler` parses every result with the endpoint's response schema, which strips fields not in it (e.g. `staffNote` for clients). A result that does not match its schema is a `500`, never a `400`.
 - Handlers get an `Actor` resolved from the session (`server/auth/resolve-actor.ts`); a client without an active profile is `403`. Public endpoints never resolve it.
 - Integration tests call handlers through `tests/integration/api-client.ts` with real Better Auth sessions (staff enroll TOTP, so their sessions are two-factor verified).
+- Route files under `app/api/v1` are generated from the registry by `pnpm api:routes` and must not be edited by hand.
+- Request bodies are parsed twice: by the endpoint (validation, typed input) and again by the service (which is also called directly). Schemas are therefore idempotent: instants accept an ISO string or a Date, optional texts accept null.
+- Client endpoints: a client reaches only their own profile, pets and visits; anything else is `404`, not `403`, so ids of other clients' data are not confirmed. Deleting a pet is a soft delete and is refused with `409 CONFLICTS_PRESENT` while it has upcoming confirmed visits. Staff reads of pets are audited (`pet.read`).

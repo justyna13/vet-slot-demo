@@ -19,6 +19,7 @@
     "test:coverage": "tsx scripts/test-integration.ts --coverage",
     "test:int": "tsx scripts/test-integration.ts",
     "test:e2e": "playwright test",
+    "api:routes": "NODE_ENV=test DATABASE_URL=postgresql://unused/unused tsx scripts/generate-api-routes.ts && prettier --write app/api/v1",
     "i18n:check": "node scripts/check-i18n.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

@@ -12,13 +12,23 @@ import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
 import { parseLocalDate } from "../time/clinic-time";
 
+/** Empty text becomes null; idempotent, so a parsed input parses again. */
 const optionalText = (max: number) =>
   z
     .string()
     .trim()
     .max(max)
-    .optional()
+    .nullish()
     .transform((value) => value || null);
+
+export const birthDateSchema = z.string().refine((value) => {
+  try {
+    parseLocalDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+}, "Invalid date");
 
 export const createPetSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -26,17 +36,7 @@ export const createPetSchema = z.object({
   breed: optionalText(100),
   sex: z.enum(PetSex).default(PetSex.unknown),
   /** Calendar date `YYYY-MM-DD`; not in the future. */
-  birthDate: z
-    .string()
-    .refine((value) => {
-      try {
-        parseLocalDate(value);
-        return true;
-      } catch {
-        return false;
-      }
-    }, "Invalid date")
-    .optional(),
+  birthDate: birthDateSchema.optional(),
   notes: optionalText(1000),
 });
 export type CreatePetInput = z.input<typeof createPetSchema>;
@@ -104,6 +104,19 @@ export async function createPet(
     return created;
   });
 
+  return toPetDto(pet);
+}
+
+export function toPetDto(pet: {
+  id: string;
+  clientId: string;
+  name: string;
+  species: PetSpecies;
+  breed: string | null;
+  sex: PetSex;
+  birthDate: Date | null;
+  notes: string | null;
+}): PetDto {
   return {
     id: pet.id,
     clientId: pet.clientId,

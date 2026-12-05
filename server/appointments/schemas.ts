@@ -1,7 +1,13 @@
 import { z } from "zod";
 
 const id = z.string().min(1).max(64);
-const instant = z.iso.datetime({ offset: true }).transform((v) => new Date(v));
+/**
+ * ISO 8601 instant. Also accepts a Date so that parsing an already parsed
+ * input again (endpoint, then service) gives the same result.
+ */
+const instant = z
+  .union([z.iso.datetime({ offset: true }), z.date()])
+  .transform((v) => new Date(v));
 
 export const bookAppointmentSchema = z.object({
   petId: id,

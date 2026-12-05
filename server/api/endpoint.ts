@@ -57,7 +57,7 @@ export type EndpointDefinition<
   summary: string;
   tag: string;
   auth: A;
-  roles?: UserRole[];
+  roles?: readonly UserRole[];
   params?: P;
   query?: Q;
   body?: B;
@@ -88,7 +88,7 @@ export function endpoint<
 >(definition: EndpointDefinition<P, Q, B, A>): Endpoint {
   const handle = apiHandler({
     auth: definition.auth,
-    roles: definition.roles,
+    roles: definition.roles ? [...definition.roles] : undefined,
     params: definition.params,
     query: definition.query,
     body: definition.body,

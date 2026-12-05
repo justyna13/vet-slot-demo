@@ -1,16 +1,25 @@
 /**
- * Every `/api/v1` endpoint. The OpenAPI document is generated from this
- * list, and a test checks that it matches the route files exactly.
+ * Every `/api/v1` endpoint, grouped by the file under `server/api/endpoints/`
+ * that defines it. The OpenAPI document and the route files
+ * (`pnpm api:routes`) are generated from this; a test checks they match.
  */
 import type { Endpoint } from "./endpoint";
 import * as adminUsers from "./endpoints/admin-users";
+import * as client from "./endpoints/client";
 import * as publicEndpoints from "./endpoints/public";
 
 export const endpointGroups = {
   public: publicEndpoints,
-  adminUsers,
-} satisfies Record<string, Record<string, Endpoint>>;
+  client,
+  "admin-users": adminUsers,
+} satisfies Record<string, Record<string, unknown>>;
+
+const isEndpoint = (value: unknown): value is Endpoint =>
+  typeof value === "object" &&
+  value !== null &&
+  "definition" in value &&
+  "handle" in value;
 
 export const allEndpoints: Endpoint[] = Object.values(endpointGroups).flatMap(
-  (group) => Object.values(group),
+  (group) => Object.values(group).filter(isEndpoint),
 );
