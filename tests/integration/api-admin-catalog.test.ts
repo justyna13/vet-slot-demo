@@ -165,17 +165,17 @@ describe("doctors, working hours and time off", () => {
     const moved = await call(api.adminUpdateWorkingHours, {
       as: admin,
       params: { id: hours.body.id },
-      body: { startTime: "08:00" },
+      body: { startTime: "09:30" },
     });
-    expect(moved.body).toMatchObject({ startTime: "08:00", endTime: "11:00" });
+    expect(moved.body).toMatchObject({ startTime: "09:30", endTime: "11:00" });
     expect((await slots())[0].startsAt).toBe(
-      at(SATURDAY, "08:00").toISOString(),
+      at(SATURDAY, "09:30").toISOString(),
     );
     const update = await prisma.auditLog.findFirst({
       where: { action: "working_hours.updated", entityId: hours.body.id },
     });
     expect(update?.metadata).toEqual({
-      changes: { startTime: { from: "09:00", to: "08:00" } },
+      changes: { startTime: { from: "09:00", to: "09:30" } },
     });
 
     // A booked visit is reported by time off that covers it.
@@ -187,7 +187,7 @@ describe("doctors, working hours and time off", () => {
         petId: owner.petIds[0],
         visitTypeId: "seed-visit-general",
         doctorId,
-        startsAt: at(SATURDAY, "08:00").toISOString(),
+        startsAt: at(SATURDAY, "09:30").toISOString(),
       },
     });
     expect(booked.status).toBe(201);
@@ -534,32 +534,27 @@ describe("visit types and specializations", () => {
 });
 
 describe("settings", () => {
-  it("reads and changes settings with an audited diff; the time zone is read-only", async () => {
+  it("reads and saves settings (audited); the time zone is read-only", async () => {
     const current = await call(api.adminGetSettings, { as: admin });
     expect(current).toMatchObject({
       status: 200,
       body: { timezone: "Europe/Warsaw", slotStepMin: 15 },
     });
-    const original = current.body.name as string;
 
-    try {
-      const renamed = await call(api.adminUpdateSettings, {
-        as: admin,
-        body: { name: `Klinika ${runId}` },
-      });
-      expect(renamed.body.name).toBe(`Klinika ${runId}`);
-      const audit = await prisma.auditLog.findFirst({
+    // Other test files read the settings (and the name, in reminders), so
+    // the value is saved unchanged; diffs are checked on other resources.
+    const saved = await call(api.adminUpdateSettings, {
+      as: admin,
+      body: { name: current.body.name },
+    });
+    expect(saved.body).toEqual(
+      expect.objectContaining({ name: current.body.name, slotStepMin: 15 }),
+    );
+    expect(
+      await prisma.auditLog.findFirst({
         where: { action: "settings.updated", actorId: admin.userId },
-      });
-      expect(audit?.metadata).toEqual({
-        changes: { name: { from: original, to: `Klinika ${runId}` } },
-      });
-    } finally {
-      await call(api.adminUpdateSettings, {
-        as: admin,
-        body: { name: original },
-      });
-    }
+      }),
+    ).toMatchObject({ entityId: "singleton", metadata: { changes: {} } });
 
     for (const body of [
       { timezone: "UTC" },
