@@ -45,6 +45,9 @@ const MATRIX: Record<string, Row> = {
 
   "GET /me": CLIENT,
   "PATCH /me": CLIENT,
+  // Client columns run on throwaway accounts (see `throwaway`).
+  "DELETE /me": CLIENT,
+  "GET /me/data-export": CLIENT,
   "GET /pets": CLIENT,
   "POST /pets": CLIENT,
   "GET /pets/{id}": CLIENT_A_ONLY,
@@ -118,6 +121,9 @@ const MATRIX: Record<string, Row> = {
   // Demo mode is off in tests: the endpoint does not exist.
   "POST /internal/demo/reset": HIDDEN,
 };
+
+/** Endpoints that end the caller's account: clients use a fresh one. */
+const THROWAWAY_FOR = new Set(["DELETE /me"]);
 
 const keyOf = (endpoint: Endpoint) =>
   `${endpoint.definition.method} ${endpoint.definition.path}`;
@@ -246,8 +252,12 @@ describe("authorization matrix", () => {
       const key = keyOf(endpoint);
       const row = MATRIX[key];
       for (const [name, column, user] of callers) {
+        const caller =
+          THROWAWAY_FOR.has(key) && (column === 1 || column === 2)
+            ? await signedInAs("client")
+            : user;
         const { status } = await call(endpoint, {
-          as: user,
+          as: caller,
           ...requestFor(key),
         });
         check(row[column], status, `${key} as ${name} -> ${status}`);

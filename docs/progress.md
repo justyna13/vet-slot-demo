@@ -30,3 +30,35 @@
 - Changed along the way: `mapPostgresError` maps the pet exclusion constraint to `PET_BUSY` (one Stage 1 test expectation adjusted); `pnpm test:coverage` now runs unit and integration tests together and replaces `pnpm test:int` in the CI integration job; seed reminder times follow 7.7 (18:00 / 09:00 clinic time).
 - Next: Stage 4 — REST API. Carry over: per-staff rate limit on `POST /staff/clients` (7.9 step 6) via `apiHandler`; cron endpoint calling `sendDueReminders`; vaccination endpoint calling `enqueueVaccinationReminder`; resolving the `Actor` (with `clientId`) from the session.
 - Known issues: Google sign-in and account linking (including activation of a staff-created account through Google) has no automated test yet; section 13 asks for integration tests with a mocked provider, in addition to the manual check that is pending credentials. Integration test fixtures (users) are not deleted after a run because audit rows reference them; the test database is reset by `pnpm test:int` / `pnpm test:coverage`.
+
+## Stage 4 — REST API
+
+- Status: acceptance criteria passed.
+- Done: endpoint definitions that build both the Route Handler and the OpenAPI 3.1 document (`GET /api/docs`); generated route files with a test that they match the registry (ADR-014). Public, client, staff, admin and internal endpoints from section 8:
+  - client profile, pets, availability and visits;
+  - staff calendar, clients, pets, visits, urgent visits and vaccinations;
+  - admin CRUD for the clinic configuration, settings, users with role changes, two-factor reset and bans, statistics and the audit log (ADR-015);
+  - cron and demo reset with bearer secrets, and demo-mode limits for demo staff (ADR-016);
+  - data export and account anonymisation (ADR-017).
+
+  Role-aware DTOs: response schemas strip fields a role must not see.
+
+- Verification: `pnpm test:coverage` (unit + integration on a reset, seeded test database): 289 tests pass, coverage 96.8% lines (threshold 85%). The authorization matrix covers every endpoint for anonymous, client A, client B, reception and admin from a hand-written table. Checked that it fails on a wrong expectation. Client B gets `404` on client A's real resources. Further checks:
+  - every admin mutation writes an audit entry;
+  - statistics match hand-computed numbers;
+  - the export contains only the caller's data;
+  - after anonymisation no original name, phone or e-mail remains in any text or JSON column.
+
+  Lint, formatting, typecheck, i18n check and production build pass.
+
+- Changed along the way:
+  - Prisma unique, foreign-key and missing-row errors map to `409 ALREADY_EXISTS`, `409 IN_USE` and `404`.
+  - A migration adds the ban columns to `user`.
+  - The seed moved to `server/demo/seed.ts`, and `prisma/seed.ts` only runs it.
+  - `apiHandler` got a `guard` hook for bearer secrets.
+- Next: Stage 5 — client UI. Carry over:
+  - README: no re-authentication for the data export, the retention rule for anonymised history, how the demo reset works and that it empties the audit log.
+  - Stage 8 decides how the cron is scheduled (`POST` endpoint; Vercel Cron sends `GET`).
+- Known issues:
+  - Google sign-in and account linking still have no automated test with a mocked provider (from Stage 2).
+  - The real demo reset was checked by hand against the test database; the integration test mocks it so that it does not wipe data other test files use in parallel.

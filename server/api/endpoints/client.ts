@@ -14,6 +14,8 @@ import {
 } from "../../appointments";
 import { getAvailability } from "../../availability";
 import {
+  anonymizeOwnAccount,
+  exportOwnData,
   getOwnProfile,
   updateOwnProfile,
   updateProfileSchema,
@@ -38,6 +40,7 @@ import {
   paginated,
   petSchema,
   slotSchema,
+  vaccinationSchema,
 } from "../schemas";
 
 const client = { auth: "user", roles: ["client"] } as const;
@@ -259,4 +262,82 @@ export const rescheduleOwnAppointment = endpoint({
   response: clientAppointmentSchema,
   handler: ({ actor, params, body }) =>
     rescheduleAppointment(params.id, body, actor),
+});
+
+const meta = ({ ip, request }: { ip: string; request: Request }) => ({
+  ip,
+  userAgent: request.headers.get("user-agent"),
+});
+
+const dataExportSchema = z.object({
+  exportedAt: z.string(),
+  profile: z.object({
+    id: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    firstName: z.string().nullable(),
+    lastName: z.string().nullable(),
+    phone: z.string().nullable(),
+    marketingConsent: z.boolean(),
+    privacyAcceptedAt: z.string().nullable(),
+    accountCreatedAt: z.string(),
+  }),
+  pets: z.array(
+    petSchema.extend({
+      deletedAt: z.string().nullable(),
+      vaccinations: z.array(vaccinationSchema),
+    }),
+  ),
+  appointments: z.array(
+    z.object({
+      id: z.string(),
+      petId: z.string(),
+      petName: z.string(),
+      visitTypeCode: z.string(),
+      doctorName: z.string(),
+      startsAt: z.string(),
+      endsAt: z.string(),
+      status: z.enum(["confirmed", "completed", "cancelled", "no_show"]),
+      isUrgent: z.boolean(),
+      reason: z.string().nullable(),
+      cancelledAt: z.string().nullable(),
+      cancellationReason: z.string().nullable(),
+    }),
+  ),
+});
+
+export const exportMyData = endpoint({
+  ...client,
+  method: "GET",
+  path: "/me/data-export",
+  summary:
+    "Download own profile, pets, visits and vaccinations as a JSON file (audited)",
+  tag: "Client",
+  // Plan 7.8: no re-authentication, so the export is limited instead.
+  rateLimit: { name: "data-export", windowSeconds: 3600, max: 5 },
+  response: dataExportSchema,
+  handler: async (context) => {
+    const data = dataExportSchema.parse(
+      await exportOwnData(context.actor, meta(context)),
+    );
+    return Response.json(data, {
+      headers: {
+        "content-disposition": `attachment; filename="vetslot-data-${data.exportedAt.slice(0, 10)}.json"`,
+        "cache-control": "no-store",
+      },
+    });
+  },
+});
+
+export const deleteMe = endpoint({
+  ...client,
+  method: "DELETE",
+  path: "/me",
+  summary:
+    "Delete own account: personal data is anonymised, upcoming visits are cancelled, all sessions end",
+  tag: "Client",
+  rateLimit: write,
+  handler: async (context) => {
+    await anonymizeOwnAccount(context.actor, meta(context));
+  },
 });

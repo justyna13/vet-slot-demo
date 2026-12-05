@@ -18,3 +18,5 @@ export {
   searchClientsQuerySchema,
   type SearchClientsQuery,
 } from "./search";
+export { ANONYMIZED, anonymizeOwnAccount } from "./anonymize";
+export { exportOwnData } from "./export";
