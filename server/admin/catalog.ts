@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import type { Prisma } from "../../generated/prisma/client";
 import { RoomType } from "../../generated/prisma/enums";
+import { assertNotDemoRestricted } from "../auth/demo";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
 import {
@@ -126,6 +127,7 @@ export function updateDoctor(
   context: AdminContext,
 ) {
   const input = updateDoctorSchema.parse(rawInput);
+  if (input.active === false) assertNotDemoRestricted(context.actor.userId);
   const specializationIds = input.specializationIds
     ? [...new Set(input.specializationIds)]
     : undefined;
@@ -179,6 +181,7 @@ export function updateDoctor(
 
 /** Deletes a doctor without visits (with their hours and time off). */
 export function deleteDoctor(doctorId: string, context: AdminContext) {
+  assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "doctor.deleted", entity: "doctors" },
@@ -248,6 +251,7 @@ export function updateRoom(
   context: AdminContext,
 ) {
   const input = updateRoomSchema.parse(rawInput);
+  if (input.active === false) assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "room.updated", entity: "rooms" },
@@ -270,6 +274,7 @@ export function updateRoom(
 
 /** Deletes a room without visits (with its blocks). */
 export function deleteRoom(roomId: string, context: AdminContext) {
+  assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "room.deleted", entity: "rooms" },
@@ -383,6 +388,7 @@ export function updateVisitType(
   context: AdminContext,
 ) {
   const input = updateVisitTypeSchema.parse(rawInput);
+  if (input.active === false) assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "visit_type.updated", entity: "visit_types" },
@@ -407,6 +413,7 @@ export function updateVisitType(
 }
 
 export function deleteVisitType(visitTypeId: string, context: AdminContext) {
+  assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "visit_type.deleted", entity: "visit_types" },
@@ -492,6 +499,7 @@ export function deleteSpecialization(
   specializationId: string,
   context: AdminContext,
 ) {
+  assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "specialization.deleted", entity: "specializations" },

@@ -9,6 +9,7 @@ import type { Prisma } from "../../generated/prisma/client";
 import { UserRole } from "../../generated/prisma/enums";
 import { pageSchema } from "../appointments/queries";
 import { writeAudit } from "../audit";
+import { assertNotDemoRestricted } from "../auth/demo";
 import { requireAdmin, requireRecentAuthentication } from "../auth/guards";
 import type { AuthSession } from "../auth/session";
 import { prisma } from "../db/prisma";
@@ -120,6 +121,7 @@ export async function banUser(
 ) {
   const actor = requireRecentAuthentication(requireAdmin(session));
   assertTargetIsMutable(actor, targetUserId);
+  assertNotDemoRestricted(actor.user.id);
   const input = banUserSchema.parse(rawInput);
   if (input.expiresAt && input.expiresAt <= now) {
     throw new ApiError(
@@ -169,6 +171,7 @@ export async function unbanUser(
 ) {
   const actor = requireRecentAuthentication(requireAdmin(session));
   assertTargetIsMutable(actor, targetUserId);
+  assertNotDemoRestricted(actor.user.id);
 
   return prisma.$transaction(async (tx) => {
     if (!(await tx.user.findUnique({ where: { id: targetUserId } }))) {

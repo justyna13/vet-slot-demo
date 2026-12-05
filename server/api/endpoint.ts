@@ -10,11 +10,20 @@ import type { Actor } from "../auth/actor";
 import type { UserRole } from "../auth/guards";
 import { resolveActor } from "../auth/resolve-actor";
 import type { AuthSession } from "../auth/session";
+import { getServerEnv } from "../../lib/env";
 import { apiHandler } from "../http/api-handler";
+import { hasBearerSecret } from "../http/bearer";
+import { ApiError } from "../http/errors";
 import type { RateLimitRule } from "../http/rate-limit";
 
 export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
-type AuthMode = "public" | "user" | "staff";
+/**
+ * `secret`: no session; the caller sends `Authorization: Bearer <secret>`
+ * with the environment variable named in `secret` (cron, demo reset).
+ */
+type AuthMode = "public" | "user" | "staff" | "secret";
+export type SecretName = "CRON_SECRET" | "DEMO_RESET_SECRET";
+type NoSession = "public" | "secret";
 
 /** Error codes of the API contract (plan section 8). */
 export type ErrorCode =
@@ -42,9 +51,9 @@ type Context<P, Q, B, A extends AuthMode> = {
   query: Q;
   body: B;
   ip: string;
-  session: A extends "public" ? AuthSession | null : AuthSession;
-  /** The acting user; always `null` on public endpoints. */
-  actor: A extends "public" ? null : Actor;
+  session: A extends NoSession ? AuthSession | null : AuthSession;
+  /** The acting user; always `null` on public and secret endpoints. */
+  actor: A extends NoSession ? null : Actor;
 };
 
 export type EndpointDefinition<
@@ -60,6 +69,10 @@ export type EndpointDefinition<
   tag: string;
   auth: A;
   roles?: readonly UserRole[];
+  /** For `auth: "secret"`: the environment variable holding the secret. */
+  secret?: SecretName;
+  /** When it returns false the endpoint answers `404` (e.g. demo mode off). */
+  enabled?: () => boolean;
   params?: P;
   query?: Q;
   body?: B;
@@ -88,8 +101,22 @@ export function endpoint<
   B extends z.ZodType = z.ZodUnknown,
   A extends AuthMode = AuthMode,
 >(definition: EndpointDefinition<P, Q, B, A>): Endpoint {
+  if (definition.auth === "secret" && !definition.secret) {
+    throw new Error(`${definition.path}: auth "secret" needs \`secret\`.`);
+  }
   const handle = apiHandler({
-    auth: definition.auth,
+    auth: definition.auth === "secret" ? "public" : definition.auth,
+    guard: (request) => {
+      if (definition.enabled && !definition.enabled()) {
+        throw new ApiError(404, "NOT_FOUND");
+      }
+      if (
+        definition.secret &&
+        !hasBearerSecret(request, getServerEnv()[definition.secret])
+      ) {
+        throw new ApiError(401, "UNAUTHENTICATED");
+      }
+    },
     roles: definition.roles ? [...definition.roles] : undefined,
     params: definition.params,
     query: definition.query,
@@ -100,7 +127,9 @@ export function endpoint<
     handler: async (context) => {
       // Public endpoints never need the actor (and must not fail on it).
       const actor =
-        definition.auth !== "public" && context.session
+        definition.auth !== "public" &&
+        definition.auth !== "secret" &&
+        context.session
           ? await resolveActor(context.session)
           : null;
       return definition.handler({ ...context, actor } as never);

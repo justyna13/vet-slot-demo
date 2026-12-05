@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 
-import type { Endpoint, ErrorCode } from "./endpoint";
+import type { Endpoint, ErrorCode, SecretName } from "./endpoint";
 
 type JsonSchema = Record<string, unknown>;
 
@@ -26,6 +26,11 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   ALREADY_EXISTS: 409,
   IN_USE: 409,
   RATE_LIMITED: 429,
+};
+
+const SECURITY_SCHEME: Record<SecretName, string> = {
+  CRON_SECRET: "cronSecret",
+  DEMO_RESET_SECRET: "demoResetSecret",
 };
 
 function schemaOf(schema: z.ZodType, io: "input" | "output"): JsonSchema {
@@ -69,6 +74,7 @@ export function errorCodesOf(endpoint: Endpoint): ErrorCode[] {
   const codes = new Set<ErrorCode>(d.errors ?? []);
   if (d.params || d.query || d.body) codes.add("VALIDATION_ERROR");
   if (d.auth !== "public") codes.add("UNAUTHENTICATED");
+  if (d.enabled) codes.add("NOT_FOUND");
   if (d.auth === "staff") codes.add("TWO_FACTOR_REQUIRED");
   if (d.auth === "staff" || d.roles) codes.add("FORBIDDEN");
   if (d.rateLimit) codes.add("RATE_LIMITED");
@@ -116,6 +122,7 @@ export function buildOpenApiDocument(endpoints: readonly Endpoint[]) {
       summary: d.summary,
       tags: [d.tag],
       ...(d.auth === "public" ? { security: [] } : {}),
+      ...(d.secret ? { security: [{ [SECURITY_SCHEME[d.secret]]: [] }] } : {}),
       ...(d.roles || d.auth === "staff"
         ? {
             "x-roles": d.roles ?? ["reception", "admin"],
@@ -168,7 +175,16 @@ export function buildOpenApiDocument(endpoints: readonly Endpoint[]) {
           in: "cookie",
           name: "better-auth.session_token",
         },
-        cronSecret: { type: "http", scheme: "bearer" },
+        cronSecret: {
+          type: "http",
+          scheme: "bearer",
+          description: "The `CRON_SECRET` environment variable.",
+        },
+        demoResetSecret: {
+          type: "http",
+          scheme: "bearer",
+          description: "The `DEMO_RESET_SECRET` environment variable.",
+        },
       },
       schemas: {
         Error: {

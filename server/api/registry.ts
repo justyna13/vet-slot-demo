@@ -8,6 +8,7 @@ import * as adminCatalog from "./endpoints/admin-catalog";
 import * as adminReports from "./endpoints/admin-reports";
 import * as adminUsers from "./endpoints/admin-users";
 import * as client from "./endpoints/client";
+import * as internal from "./endpoints/internal";
 import * as publicEndpoints from "./endpoints/public";
 import * as staff from "./endpoints/staff";
 
@@ -18,6 +19,7 @@ export const endpointGroups = {
   "admin-catalog": adminCatalog,
   "admin-users": adminUsers,
   "admin-reports": adminReports,
+  internal,
 } satisfies Record<string, Record<string, unknown>>;
 
 const isEndpoint = (value: unknown): value is Endpoint =>

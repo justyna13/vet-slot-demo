@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 
 import { getServerEnv } from "../../lib/env";
+import { ApiError } from "../http/errors";
 
 /**
  * Demo mode (plan 9.5). Dedicated seeded accounts can be entered with one
@@ -40,4 +41,17 @@ export function getDemoPassword(userId: string) {
   return createHmac("sha256", BETTER_AUTH_SECRET)
     .update(`vetslot-demo:${userId}`)
     .digest("base64url");
+}
+
+/**
+ * Demo staff must not break the demo for the next visitor (plan 9.5): in
+ * demo mode they cannot delete or deactivate configuration, change clinic
+ * settings or ban accounts. Everything else is reset by the reset endpoint.
+ */
+export function assertNotDemoRestricted(userId: string) {
+  if (isDemoMode() && isDemoUser(userId)) {
+    throw new ApiError(403, "FORBIDDEN", "Not available in the demo.", {
+      reason: "DEMO_RESTRICTED",
+    });
+  }
 }

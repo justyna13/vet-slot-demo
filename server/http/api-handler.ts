@@ -36,6 +36,11 @@ type ApiHandlerOptions<
   params?: TParams;
   body?: TBody;
   query?: TQuery;
+  /**
+   * Runs first, before the session, rate limit and validation; throw to
+   * reject (used by the bearer-secret internal endpoints).
+   */
+  guard?: (request: Request) => void;
   /** Applied per user when signed in, otherwise per IP. */
   rateLimit?: RateLimitRule;
   /**
@@ -89,6 +94,8 @@ export function apiHandler<
 >(options: ApiHandlerOptions<TParams, TBody, TQuery, TAuth>) {
   return async (request: Request, routeContext?: RouteContext) => {
     try {
+      options.guard?.(request);
+
       if (!isSameOriginRequest(request, getTrustedOrigins())) {
         throw new ApiError(403, "FORBIDDEN", "Cross-origin request rejected.");
       }
