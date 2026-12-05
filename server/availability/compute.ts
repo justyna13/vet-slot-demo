@@ -120,19 +120,19 @@ export function freeRoomIds(
 }
 
 /**
- * Earliest allowed start and last allowed local date for an audience.
- * Clients: `now + min_notice` and `today + booking_horizon_days`.
- * Staff: may book right up to now and beyond the horizon, never in the past.
+ * Earliest allowed start and last allowed local date (plan 7.2 step 6).
+ * Min notice applies to clients only (staff may book up to now, never in
+ * the past); the horizon `today + booking_horizon_days` applies to everyone.
  */
 export function bookingWindow(
   settings: AvailabilitySettings,
   policy: BookingPolicy,
-): { earliestStart: number; lastDate: LocalDate | null } {
-  if (policy.audience === "staff") {
-    return { earliestStart: policy.now, lastDate: null };
-  }
+): { earliestStart: number; lastDate: LocalDate } {
   return {
-    earliestStart: policy.now + settings.minNoticeMin * MINUTE_MS,
+    earliestStart:
+      policy.audience === "staff"
+        ? policy.now
+        : policy.now + settings.minNoticeMin * MINUTE_MS,
     lastDate: addLocalDays(
       localDateOf(policy.now, settings.timezone),
       settings.bookingHorizonDays,
@@ -168,10 +168,7 @@ function isWithinWindow(
 ): boolean {
   const window = bookingWindow(context.settings, policy);
   if (startsAt < window.earliestStart) return false;
-  return (
-    window.lastDate === null ||
-    localDateOf(startsAt, context.settings.timezone) <= window.lastDate
-  );
+  return localDateOf(startsAt, context.settings.timezone) <= window.lastDate;
 }
 
 /** All bookable slots of the date with the doctors free for each. */

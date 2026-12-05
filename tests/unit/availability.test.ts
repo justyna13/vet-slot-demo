@@ -237,16 +237,14 @@ describe("min notice and booking horizon", () => {
     expect(starts(context(), { audience: "staff", now })[0]).toBe("09:00");
   });
 
-  it("hides dates beyond the horizon from clients only", () => {
+  it("hides dates beyond the horizon from clients and staff", () => {
     const farNow = at("12:00", "2026-11-14"); // DATE is 60 days later
     expect(starts(context(), { audience: "client", now: farNow })).toHaveLength(
       15,
     );
     const tooFar = at("12:00", "2026-11-13"); // DATE is 61 days later
     expect(starts(context(), { audience: "client", now: tooFar })).toEqual([]);
-    expect(starts(context(), { audience: "staff", now: tooFar })).toHaveLength(
-      15,
-    );
+    expect(starts(context(), { audience: "staff", now: tooFar })).toEqual([]);
   });
 
   it("computes the window from the clinic-local date", () => {
@@ -269,7 +267,7 @@ describe("DST days", () => {
     const ctx = context({ date, doctors: [doctor({ workingHours: hours })] });
     const slots = computeSlots(ctx, {
       audience: "staff",
-      now: at("00:00", "2027-01-01"),
+      now: at("00:00", date) - 7 * 24 * 3_600_000, // a week before
     });
     expect(slots).toHaveLength(7); // 08:00 ... 09:30
     expect(new Date(slots[0].startsAt).toISOString()).toBe(
