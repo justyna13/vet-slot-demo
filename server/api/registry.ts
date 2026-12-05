@@ -5,6 +5,7 @@
  */
 import type { Endpoint } from "./endpoint";
 import * as adminCatalog from "./endpoints/admin-catalog";
+import * as adminReports from "./endpoints/admin-reports";
 import * as adminUsers from "./endpoints/admin-users";
 import * as client from "./endpoints/client";
 import * as publicEndpoints from "./endpoints/public";
@@ -16,6 +17,7 @@ export const endpointGroups = {
   staff,
   "admin-catalog": adminCatalog,
   "admin-users": adminUsers,
+  "admin-reports": adminReports,
 } satisfies Record<string, Record<string, unknown>>;
 
 const isEndpoint = (value: unknown): value is Endpoint =>

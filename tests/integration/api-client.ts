@@ -10,7 +10,7 @@ import { auth } from "../../server/auth";
 import { prisma } from "../../server/db/prisma";
 
 export const ORIGIN = "http://localhost:3000";
-const PASSWORD = "api-test-password-123";
+export const PASSWORD = "api-test-password-123";
 const runId = randomUUID().slice(0, 8);
 let ipCounter = 0;
 
@@ -35,7 +35,7 @@ function mergeCookies(previous: string | undefined, response: Response) {
   return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
 }
 
-function callAuth(path: string, body: unknown, cookie?: string) {
+export function callAuth(path: string, body: unknown, cookie?: string) {
   const headers = new Headers({
     origin: ORIGIN,
     "content-type": "application/json",

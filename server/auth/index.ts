@@ -1,12 +1,14 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
+import { APIError } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
 
 import { getServerEnv } from "../../lib/env";
 import { writeAudit } from "../audit";
 import { prisma } from "../db/prisma";
 import { createAuthEmail, sendEmail } from "../email/sender";
+import { isBanActive } from "./ban";
 import { claimUnverifiedAccount, ensureClientProfile } from "./profiles";
 
 const env = getServerEnv();
@@ -127,14 +129,24 @@ export const authOptions = {
     },
     session: {
       create: {
-        before: async (session, context) => ({
-          data: {
-            ...session,
-            twoFactorVerified: TWO_FACTOR_VERIFIED_PATHS.has(
-              context?.path ?? "",
-            ),
-          },
-        }),
+        before: async (session, context) => {
+          // A banned account gets no session on any path (password, Google,
+          // two-factor verification), like the Better Auth admin plugin.
+          if (await isBanActive(session.userId)) {
+            throw APIError.from("FORBIDDEN", {
+              message: "This account is blocked.",
+              code: "BANNED_USER",
+            });
+          }
+          return {
+            data: {
+              ...session,
+              twoFactorVerified: TWO_FACTOR_VERIFIED_PATHS.has(
+                context?.path ?? "",
+              ),
+            },
+          };
+        },
         after: async (session, context) => {
           await writeAudit(prisma, {
             actorId: session.userId,

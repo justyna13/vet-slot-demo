@@ -14,9 +14,13 @@ import { ApiError } from "../http/errors";
 
 export const roleSchema = z.enum(["client", "reception", "admin"]);
 
-type RequestMeta = { ip?: string | null; userAgent?: string | null };
+export type RequestMeta = { ip?: string | null; userAgent?: string | null };
 
-function assertTargetIsMutable(actor: AuthSession, targetUserId: string) {
+/** An admin never changes their own account, nor a demo account in demo mode. */
+export function assertTargetIsMutable(
+  actor: AuthSession,
+  targetUserId: string,
+) {
   if (actor.user.id === targetUserId) {
     throw new AuthorizationError(403, "FORBIDDEN");
   }
