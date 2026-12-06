@@ -81,6 +81,15 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Radix menus and dialogs lock scrolling and add a right margin the width of
+   the scrollbar to make up for it. The gutter above already keeps that room,
+   so the extra margin would push the page sideways; drop it. The selector
+   outranks the injected `body[data-scroll-locked]` rule. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+  --removed-body-scroll-bar-size: 0px;
+}
+
 body {
   @apply bg-background text-foreground;
 }
