@@ -23,6 +23,7 @@
     "api:routes": "NODE_ENV=test DATABASE_URL=postgresql://unused/unused tsx scripts/generate-api-routes.ts && prettier --write app/api/v1",
     "i18n:check": "node scripts/check-i18n.mjs",
     "db:generate": "prisma generate",
+    "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset",
