@@ -61,6 +61,7 @@ Without an authenticated own domain, Brevo may replace the sender with its own a
 
 4. _Deployments → … → Redeploy_ the latest production deployment. The build log should show `prisma migrate deploy` applying the migrations.
 5. If the production URL differs from `BETTER_AUTH_URL`, correct the variable and redeploy. Sign-in, e-mail links and the same-origin check of the API all use it.
+6. Always open the demo on the main domain (_Overview → Domains_). A deployment's own URL (`…-<hash>-<account>.vercel.app`) has a different origin: pages load there, but signing out answers `403 Invalid origin` and API writes answer `403 FORBIDDEN`.
 
 Free databases scale to zero after a few minutes without traffic. The first request after a pause waits for the compute to wake up, which the 10 s connect timeout covers (ADR-021). Neon may delete a Free database that has been inactive for 90 days, but the 15-minute reminder cron keeps it in use.
 

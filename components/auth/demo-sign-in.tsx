@@ -44,7 +44,7 @@ export function DemoSignIn({ signIn, next }: DemoSignInProps) {
       <h2 className="text-sm font-semibold" id="demo-title">
         {t("demoTitle")}
       </h2>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2">
         {roles.map(({ role, label }) => (
           <Button
             disabled={pending}
