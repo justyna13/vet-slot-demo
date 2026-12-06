@@ -1,7 +1,7 @@
 import { CalendarDays } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { adminSections } from "@/components/layout/admin-nav";
+import { adminSections } from "@/components/layout/admin-sections";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";

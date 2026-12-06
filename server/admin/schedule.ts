@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { AppointmentStatus } from "../../generated/prisma/enums";
+import { timeOfDaySchema } from "../../lib/schemas/admin";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
 import {
@@ -27,9 +28,7 @@ import {
   type Tx,
 } from "./shared";
 
-const timeOfDay = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Expected HH:MM");
+const timeOfDay = timeOfDaySchema;
 const reason = z.string().trim().min(1).max(200);
 
 async function assertDoctorExists(tx: Tx, doctorId: string) {

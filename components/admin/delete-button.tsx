@@ -17,7 +17,7 @@ type DeleteButtonProps = {
   name: string;
   description: string;
   /** For `409 IN_USE`: why it cannot go and what to do instead. */
-  inUseMessage: string;
+  inUseMessage?: string;
 };
 
 /** Deletes a configuration row after a confirmation. */
@@ -39,7 +39,11 @@ export function DeleteButton({
         try {
           await api.delete(path);
         } catch (error) {
-          if (error instanceof ApiClientError && error.code === "IN_USE") {
+          if (
+            inUseMessage &&
+            error instanceof ApiClientError &&
+            error.code === "IN_USE"
+          ) {
             return inUseMessage;
           }
           return apiErrorMessage(error);

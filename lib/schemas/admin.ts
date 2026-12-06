@@ -93,3 +93,53 @@ export type AdminVisitType = {
   priceCents: number;
   active: boolean;
 };
+
+// ----------------------------------------------------------------- schedule
+
+/** Clinic wall-clock time, "HH:MM". */
+export const timeOfDaySchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** ISO weekday: 1 = Monday ... 7 = Sunday. */
+export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+
+export const workingHoursFormSchema = z.object({
+  weekday: z.number().int().min(1).max(7),
+  startTime: timeOfDaySchema,
+  endTime: timeOfDaySchema,
+});
+
+/** Time off or a room block as typed: clinic-local dates and times. */
+export const rangeFormSchema = z.object({
+  resourceId: z.string().min(1),
+  /** Whole days: from the start of `startDate` to the end of `endDate`. */
+  allDay: z.boolean(),
+  startDate: isoDate,
+  startTime: z.string(),
+  endDate: isoDate,
+  endTime: z.string(),
+  reason: z.string().trim().min(1).max(200),
+});
+
+export type AdminWorkingHours = {
+  id: string;
+  doctorId: string;
+  weekday: number;
+  startTime: string;
+  endTime: string;
+};
+
+export type AdminRange = {
+  id: string;
+  /** The doctor (time off) or room (room block). */
+  resourceId: string;
+  startsAt: string;
+  endsAt: string;
+  reason: string;
+};
+
+export type AffectedAppointment = {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+};
