@@ -50,13 +50,8 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    {
-      source: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  // Prefetches must pass too (unlike the CSP guide suggests): the proxy
+  // also rewrites paths to the locale, and an unrewritten prefetch of "/"
+  // is a 404.
+  matcher: ["/((?!api|trpc|_next|_vercel|.*\\..*).*)"],
 };
