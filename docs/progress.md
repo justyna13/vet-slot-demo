@@ -177,8 +177,44 @@
   - [x] NFR-8 Observability: JSON logs (pino) with request id, personal data removed (redaction and the error serializer), error boundaries per area, 404 pages and `global-error`.
   - [x] NFR-9 i18n: texts in `messages/*.json`; `pnpm i18n:check` keeps the locales in sync and checks key references; dates, numbers and prices use next-intl formatters. There is no lint rule against literal strings, so this relies on review.
   - [x] NFR-10 Quality: ESLint, Prettier, TypeScript strict, conventional commits; CI runs lint, format, typecheck, unit, integration with coverage, i18n, audit, build and Playwright; all jobs green on GitHub.
-  - [~] NFR-11 Documentation: ERD (`docs/erd.md`), ADRs (`docs/decisions.md`), OpenAPI (`/api/docs`), security and privacy notes are done; the full README (architecture, screenshots, known limits) is Stage 10 work.
+  - [x] NFR-11 Documentation: ERD (`docs/erd.md`), ADRs (`docs/decisions.md`), OpenAPI (`/api/docs`), security and privacy notes; the full README with architecture, screenshots and known limits followed in Stage 10.
   - [x] NFR-12 Theming: light and dark theme, system preference by default, toggle in the header.
 - Next: Stage 10 — deployment and documentation (Neon, Vercel, e-mail provider, cron secrets, README). Carry over the README items from Stage 4.
 - Known issues:
   - `query_timeout` stops waiting for a slow query but does not cancel it in the database (ADR-021).
+
+## Stage 10 — Deployment and documentation
+
+- Status: done, without the demo video script and the fresh-clone check (left out by the user on 2026-12-06, see Known issues).
+- Done:
+  - Deployment (ADR-020, `docs/deployment.md`): Vercel Hobby in `fra1`, Neon PostgreSQL from the Vercel Marketplace (Frankfurt), Brevo SMTP for e-mail. Choices made by the user: Neon through the Marketplace instead of a separate account (`prisma.config.ts` falls back to the integration's `DATABASE_URL_UNPOOLED`), migrations in the production build only (`vercel-build`, `vercel.json`), a manual "Demo reset" workflow (also used for the first seed), no Google sign-in on the demo for now. Production variables are set for the Production environment only.
+  - Public instance: <https://vet-slot-demo.vercel.app>, demo mode on, seeded; the reminder cron runs every 15 minutes from GitHub Actions.
+  - E-mails to reserved domains (`.local`, `.test`, `example.com`, …) are skipped in production, so the demo accounts do not bounce or use the provider's quota.
+  - README rewritten: problem, features, screenshots (`docs/screenshots/`, taken from production), architecture diagram, how double booking is prevented, auth and security (including staff-created accounts), anonymisation instead of deletion, i18n, local setup, tests and CI, deployment, known limits, what's next, how AI tools were used, CI badge.
+- Verification:
+  - The user deployed by following `docs/deployment.md` and checked the site: demo sign-in, signing out on the main domain. The full smoke-test checklist of `docs/deployment.md` is hers to run; its result is not recorded here.
+  - Locally: lint, formatting, typecheck, unit tests (227), integration tests (112) and the production build pass. CI was green after Stage 9; the Stage 10 pushes are checked by the user.
+- Fixed along the way:
+  - `pnpm install` failed on a clone without `.env`: `prisma generate` (postinstall) required `DIRECT_URL`. The URL is now needed only by migrate and seed.
+  - Vercel's pnpm 11 detection: `packages: ["."]` in `pnpm-workspace.yaml`, `ENABLE_EXPERIMENTAL_COREPACK=1`.
+  - Signing out on a deployment's own URL answered `403 Invalid origin`: the demo must be opened on the main domain (documented).
+  - The demo sign-in buttons did not fit the login card; they are stacked.
+  - The booking wizard picked a random later day instead of the first free one when the days loaded out of order (`firstFreeDayAfter`, unit-tested).
+  - Pages shifted sideways between short and scrolling pages (`scrollbar-gutter: stable`); the day strip on phones shows only the number of free times.
+- Known issues:
+  - Not done by the user's decision: `docs/demo-script.md` (plan task) and the AC "a fresh clone can run the app with the documented commands only". The install step itself was checked in a clean worktree (it was the step that failed); migrate, seed and dev were not re-run from scratch.
+  - Brevo without an own domain may replace the sender address; mails can land in spam.
+  - Free-tier limits: Neon scales to zero (first request after a pause is slower), Brevo sends at most 300 e-mails a day, GitHub may delay or disable scheduled runs.
+
+## Project definition of done (plan section 17)
+
+- [~] Functional requirements implemented or explicitly deferred:
+  - Implemented: FR-A1–A3, A5–A8, FR-C1–C9, FR-R2–R7, FR-D1–D4, D6, FR-N1–N3, FR-P1–P2.
+  - FR-A2 Google sign-in: implemented, but not configured on the demo instance (user's decision). It has no automated test with a mocked provider (Stage 2 known issue) and was not verified with real credentials.
+  - FR-R1 calendar: built as a day view with a week strip and columns per doctor or room (Stage 6 decision), not a full week grid.
+  - FR-D5 statistics dashboard: deferred by the user (Stage 7); `GET /admin/stats` and its unit tests exist.
+  - FR-A4 "log out of all devices": not built. Sign-out ends the current session; a password reset revokes all sessions. Found in this review; not deferred by an explicit decision.
+- [~] Acceptance criteria of stages 0-10: satisfied, except where the user decided otherwise and the stage section says so (Playwright flows of stages 5-7, the statistics AC of stage 7, the manual accessibility pass of stage 9, the demo script and fresh-clone check of stage 10).
+- [x] Concurrency, authorization and DST tests pass in CI.
+- [x] No hard-coded UI strings; `pnpm i18n:check` passes.
+- [x] Deployed demo with seeded data; README and docs complete.
