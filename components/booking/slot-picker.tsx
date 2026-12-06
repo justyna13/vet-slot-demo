@@ -212,13 +212,24 @@ export function SlotPicker({
                       {format.dateTime(noon(day), { day: "numeric" })}
                     </span>
                     <span className="text-[0.7rem] leading-tight">
-                      {dayQuery.isPending
-                        ? "…"
-                        : unavailable
-                          ? t("dayFull")
-                          : dayQuery.isError
-                            ? "?"
-                            : t("dayFree", { count: free ?? 0 })}
+                      {dayQuery.isPending ? (
+                        "…"
+                      ) : unavailable ? (
+                        t("dayFull")
+                      ) : dayQuery.isError ? (
+                        "?"
+                      ) : (
+                        <>
+                          {/* Phones show only the number; the full label
+                              stays for screen readers. */}
+                          <span aria-hidden className="sm:hidden">
+                            {free}
+                          </span>
+                          <span className="sr-only sm:not-sr-only">
+                            {t("dayFree", { count: free ?? 0 })}
+                          </span>
+                        </>
+                      )}
                     </span>
                   </button>
                 </li>
