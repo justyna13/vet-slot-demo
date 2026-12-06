@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
 
@@ -46,9 +47,11 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className="min-h-screen antialiased">
+      <body className="bg-background text-foreground min-h-screen antialiased">
         <NextIntlClientProvider>
-          <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
+          <ThemeProvider nonce={nonce}>
+            <Providers>{children}</Providers>
+          </ThemeProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,9 +1,44 @@
 {
   "common": {
     "appName": "VetSlot",
-    "metaDescription": "System rezerwacji wizyt w przychodni weterynaryjnej."
+    "metaDescription": "System rezerwacji wizyt w przychodni weterynaryjnej.",
+    "skipToContent": "Przejdź do treści",
+    "loading": "Ładowanie…",
+    "retry": "Spróbuj ponownie",
+    "close": "Zamknij",
+    "notifications": "Powiadomienia",
+    "openMenu": "Otwórz menu",
+    "menu": "Menu",
+    "themeToggle": "Zmień motyw",
+    "themeLight": "Jasny",
+    "themeDark": "Ciemny",
+    "themeSystem": "Systemowy",
+    "footerNote": "VetSlot — wersja demonstracyjna z przykładowymi danymi.",
+    "errorTitle": "Coś poszło nie tak",
+    "errorDescription": "Nie udało się wczytać tej strony. Spróbuj ponownie za chwilę.",
+    "notFoundTitle": "Nie znaleziono",
+    "notFoundDescription": "Ta strona nie istnieje albo nie masz do niej dostępu.",
+    "backToAccount": "Wróć do konta",
+    "backHome": "Wróć na stronę główną"
   },
-  "nav": {},
+  "nav": {
+    "mainNav": "Nawigacja główna",
+    "accountNav": "Sekcje konta",
+    "home": "Strona główna",
+    "book": "Umów wizytę",
+    "account": "Moje konto",
+    "signIn": "Zaloguj się",
+    "register": "Załóż konto",
+    "signOut": "Wyloguj się",
+    "userMenu": "Menu konta",
+    "staffPanel": "Panel recepcji",
+    "adminPanel": "Panel administratora",
+    "privacy": "Polityka prywatności",
+    "dashboard": "Pulpit",
+    "pets": "Moje zwierzęta",
+    "appointments": "Moje wizyty",
+    "profile": "Profil"
+  },
   "landing": {
     "eyebrow": "Opieka weterynaryjna",
     "title": "Umów wizytę u weterynarza",
@@ -60,7 +95,11 @@
     "useAuthenticatorCode": "Użyj kodu z aplikacji"
   },
   "booking": {},
-  "account": {},
+  "account": {
+    "greeting": "Dzień dobry, {name}",
+    "dashboardIntro": "Tu znajdziesz swoje zwierzęta, wizyty i ustawienia konta.",
+    "bookVisit": "Umów wizytę"
+  },
   "staff": {},
   "admin": {},
   "errors": {
@@ -76,7 +115,28 @@
     "INVALID_BACKUP_CODE": "Nieprawidłowy kod zapasowy.",
     "ACCOUNT_TEMPORARILY_LOCKED": "Zbyt wiele nieudanych prób. Spróbuj ponownie później.",
     "INVALID_TWO_FACTOR_COOKIE": "Sesja weryfikacji wygasła. Zaloguj się ponownie.",
-    "RATE_LIMITED": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie."
+    "RATE_LIMITED": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
+    "VALIDATION_ERROR": "Sprawdź wprowadzone dane.",
+    "UNAUTHENTICATED": "Sesja wygasła. Zaloguj się ponownie.",
+    "FORBIDDEN": "Nie masz uprawnień do tej operacji.",
+    "TWO_FACTOR_REQUIRED": "Ta operacja wymaga weryfikacji dwuetapowej.",
+    "REAUTHENTICATION_REQUIRED": "Zaloguj się ponownie, aby kontynuować.",
+    "NOT_FOUND": "Nie znaleziono. Mogło zostać usunięte.",
+    "SLOT_TAKEN": "Ten termin został właśnie zajęty. Wybierz inny.",
+    "PET_BUSY": "To zwierzę ma już wizytę w tym czasie.",
+    "INVALID_TRANSITION": "Tej wizyty nie można już zmienić w ten sposób.",
+    "VERSION_CONFLICT": "Ktoś w międzyczasie zmienił te dane. Odśwież stronę i spróbuj ponownie.",
+    "CONFLICTS_PRESENT": "Zmiana koliduje z istniejącymi wizytami.",
+    "CANCELLATION_WINDOW_PASSED": "Na odwołanie lub zmianę tej wizyty online jest już za późno. Zadzwoń do kliniki.",
+    "BOOKING_LIMIT_REACHED": "Osiągnięto limit aktywnych wizyt. Odwołaj jedną z nich lub poczekaj, aż się odbędzie.",
+    "EMAIL_ALREADY_REGISTERED": "Ten adres e-mail jest już zarejestrowany.",
+    "ALREADY_EXISTS": "Taki wpis już istnieje.",
+    "IN_USE": "Nie można usunąć, bo jest używane.",
+    "INTERNAL": "Wystąpił błąd serwera. Spróbuj ponownie za chwilę.",
+    "NETWORK_ERROR": "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
+    "UNKNOWN": "Coś poszło nie tak. Spróbuj ponownie.",
+    "PROFILE_INCOMPLETE": "Uzupełnij imię, nazwisko i telefon w profilu, aby umówić wizytę.",
+    "DEMO_RESTRICTED": "Ta operacja jest niedostępna w wersji demonstracyjnej."
   },
   "visitTypes": {},
   "emails": {
@@ -113,5 +173,13 @@
       }
     }
   },
-  "validation": {}
+  "validation": {
+    "required": "To pole jest wymagane.",
+    "invalid": "Nieprawidłowa wartość.",
+    "email": "Podaj prawidłowy adres e-mail.",
+    "tooShort": "Wpisz co najmniej {min} znaków.",
+    "tooLong": "Wpisz najwyżej {max} znaków.",
+    "tooSmall": "Wartość musi wynosić co najmniej {min}.",
+    "tooBig": "Wartość może wynosić najwyżej {max}."
+  }
 }

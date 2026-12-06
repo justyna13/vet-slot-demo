@@ -377,7 +377,7 @@ export function AuthForm({
   };
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-lg items-center px-6 py-12">
+    <div className="mx-auto flex w-full max-w-lg items-center px-6 py-12 sm:py-16">
       <section className="bg-card w-full space-y-6 rounded-xl border p-6 shadow-sm sm:p-8">
         <div className="space-y-2">
           <p className="text-primary text-sm font-semibold">VetSlot</p>
@@ -449,6 +449,6 @@ export function AuthForm({
           )}
         </nav>
       </section>
-    </main>
+    </div>
   );
 }

@@ -1,9 +1,44 @@
 {
   "common": {
     "appName": "VetSlot",
-    "metaDescription": "Veterinary clinic appointment booking."
+    "metaDescription": "Veterinary clinic appointment booking.",
+    "skipToContent": "Skip to content",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "close": "Close",
+    "notifications": "Notifications",
+    "openMenu": "Open menu",
+    "menu": "Menu",
+    "themeToggle": "Change theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "footerNote": "VetSlot — demo version with sample data.",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "This page could not be loaded. Try again in a moment.",
+    "notFoundTitle": "Not found",
+    "notFoundDescription": "This page does not exist or you do not have access to it.",
+    "backToAccount": "Back to account",
+    "backHome": "Back to the home page"
   },
-  "nav": {},
+  "nav": {
+    "mainNav": "Main navigation",
+    "accountNav": "Account sections",
+    "home": "Home",
+    "book": "Book a visit",
+    "account": "My account",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "signOut": "Sign out",
+    "userMenu": "Account menu",
+    "staffPanel": "Reception panel",
+    "adminPanel": "Admin panel",
+    "privacy": "Privacy policy",
+    "dashboard": "Dashboard",
+    "pets": "My pets",
+    "appointments": "My visits",
+    "profile": "Profile"
+  },
   "landing": {
     "eyebrow": "Veterinary care",
     "title": "Book a veterinary visit",
@@ -60,7 +95,11 @@
     "useAuthenticatorCode": "Use an authenticator code"
   },
   "booking": {},
-  "account": {},
+  "account": {
+    "greeting": "Hello, {name}",
+    "dashboardIntro": "Your pets, visits and account settings are here.",
+    "bookVisit": "Book a visit"
+  },
   "staff": {},
   "admin": {},
   "errors": {
@@ -76,7 +115,28 @@
     "INVALID_BACKUP_CODE": "Invalid backup code.",
     "ACCOUNT_TEMPORARILY_LOCKED": "Too many failed attempts. Try again later.",
     "INVALID_TWO_FACTOR_COOKIE": "The verification session has expired. Sign in again.",
-    "RATE_LIMITED": "Too many attempts. Wait a moment and try again."
+    "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
+    "VALIDATION_ERROR": "Check the data you entered.",
+    "UNAUTHENTICATED": "Your session has expired. Sign in again.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "TWO_FACTOR_REQUIRED": "This action requires two-factor verification.",
+    "REAUTHENTICATION_REQUIRED": "Sign in again to continue.",
+    "NOT_FOUND": "Not found. It may have been removed.",
+    "SLOT_TAKEN": "This time has just been taken. Choose another one.",
+    "PET_BUSY": "This pet already has a visit at that time.",
+    "INVALID_TRANSITION": "This visit can no longer be changed this way.",
+    "VERSION_CONFLICT": "Someone changed this data in the meantime. Refresh the page and try again.",
+    "CONFLICTS_PRESENT": "The change conflicts with existing visits.",
+    "CANCELLATION_WINDOW_PASSED": "It is too late to cancel or change this visit online. Call the clinic.",
+    "BOOKING_LIMIT_REACHED": "You have reached the limit of active visits. Cancel one or wait until it takes place.",
+    "EMAIL_ALREADY_REGISTERED": "This e-mail address is already registered.",
+    "ALREADY_EXISTS": "This entry already exists.",
+    "IN_USE": "It cannot be removed because it is in use.",
+    "INTERNAL": "A server error occurred. Try again in a moment.",
+    "NETWORK_ERROR": "No connection to the server. Check your internet and try again.",
+    "UNKNOWN": "Something went wrong. Try again.",
+    "PROFILE_INCOMPLETE": "Fill in your first name, last name and phone in your profile to book a visit.",
+    "DEMO_RESTRICTED": "This action is not available in the demo."
   },
   "visitTypes": {},
   "emails": {
@@ -113,5 +173,13 @@
       }
     }
   },
-  "validation": {}
+  "validation": {
+    "required": "This field is required.",
+    "invalid": "Invalid value.",
+    "email": "Enter a valid e-mail address.",
+    "tooShort": "Enter at least {min} characters.",
+    "tooLong": "Enter at most {max} characters.",
+    "tooSmall": "The value must be at least {min}.",
+    "tooBig": "The value must be at most {max}."
+  }
 }

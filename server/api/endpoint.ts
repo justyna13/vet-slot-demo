@@ -10,6 +10,7 @@ import type { Actor } from "../auth/actor";
 import type { UserRole } from "../auth/guards";
 import { resolveActor } from "../auth/resolve-actor";
 import type { AuthSession } from "../auth/session";
+import type { ErrorCode } from "../../lib/api-errors";
 import { getServerEnv } from "../../lib/env";
 import { apiHandler } from "../http/api-handler";
 import { hasBearerSecret } from "../http/bearer";
@@ -26,24 +27,7 @@ export type SecretName = "CRON_SECRET" | "DEMO_RESET_SECRET";
 type NoSession = "public" | "secret";
 
 /** Error codes of the API contract (plan section 8). */
-export type ErrorCode =
-  | "VALIDATION_ERROR"
-  | "UNAUTHENTICATED"
-  | "FORBIDDEN"
-  | "TWO_FACTOR_REQUIRED"
-  | "REAUTHENTICATION_REQUIRED"
-  | "NOT_FOUND"
-  | "SLOT_TAKEN"
-  | "PET_BUSY"
-  | "INVALID_TRANSITION"
-  | "VERSION_CONFLICT"
-  | "CONFLICTS_PRESENT"
-  | "CANCELLATION_WINDOW_PASSED"
-  | "BOOKING_LIMIT_REACHED"
-  | "EMAIL_ALREADY_REGISTERED"
-  | "ALREADY_EXISTS"
-  | "IN_USE"
-  | "RATE_LIMITED";
+export type { ErrorCode };
 
 type Context<P, Q, B, A extends AuthMode> = {
   request: Request;

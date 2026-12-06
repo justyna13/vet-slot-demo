@@ -4,7 +4,7 @@ export default async function HomePage() {
   const t = await getTranslations("landing");
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-20">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-20">
       <section className="max-w-3xl space-y-6">
         <p className="text-primary text-sm font-semibold tracking-[0.16em] uppercase">
           {t("eyebrow")}
@@ -16,6 +16,6 @@ export default async function HomePage() {
           {t("description")}
         </p>
       </section>
-    </main>
+    </div>
   );
 }

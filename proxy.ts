@@ -8,7 +8,7 @@ import { buildContentSecurityPolicy } from "./lib/security-headers";
 
 const handleI18nRouting = createMiddleware(routing);
 
-const PROTECTED_PREFIXES = ["/account", "/staff", "/admin"];
+const PROTECTED_PREFIXES = ["/account", "/book", "/staff", "/admin"];
 
 function stripLocale(pathname: string) {
   const [, first, ...rest] = pathname.split("/");
