@@ -57,3 +57,48 @@ export async function getPublicBookingRules() {
     bookingHorizonDays: settings.bookingHorizonDays,
   };
 }
+
+/**
+ * What the booking wizard offers: active visit types with the active
+ * doctors qualified for each (plan 7.2: a required specialization).
+ */
+export async function listBookingOptions() {
+  const [visitTypes, doctors] = await Promise.all([
+    prisma.visitType.findMany({
+      where: { active: true },
+      select: {
+        id: true,
+        code: true,
+        durationMin: true,
+        priceCents: true,
+        requiredSpecializationId: true,
+      },
+      orderBy: { priceCents: "asc" },
+    }),
+    prisma.doctor.findMany({
+      where: { active: true },
+      select: {
+        id: true,
+        displayName: true,
+        specializations: { select: { specializationId: true } },
+      },
+      orderBy: { displayName: "asc" },
+    }),
+  ]);
+
+  return {
+    doctors: doctors.map(({ id, displayName }) => ({ id, displayName })),
+    visitTypes: visitTypes.map(({ requiredSpecializationId, ...type }) => ({
+      ...type,
+      doctorIds: doctors
+        .filter(
+          (doctor) =>
+            !requiredSpecializationId ||
+            doctor.specializations.some(
+              (s) => s.specializationId === requiredSpecializationId,
+            ),
+        )
+        .map((doctor) => doctor.id),
+    })),
+  };
+}

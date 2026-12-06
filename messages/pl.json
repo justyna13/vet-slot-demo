@@ -126,12 +126,75 @@
   },
   "booking": {
     "dateLabel": "Dzień",
-    "previousDay": "Poprzedni dzień",
-    "nextDay": "Następny dzień",
     "slotsLegend": "Wolne godziny – {date}",
     "noSlots": "Tego dnia nie ma wolnych terminów.",
     "tryNextDay": "Pokaż następny dzień",
-    "retry": "Spróbuj ponownie"
+    "retry": "Spróbuj ponownie",
+    "title": "Umów wizytę",
+    "intro": "Cztery krótkie kroki. Wizyta jest potwierdzana od razu, gdy termin jest wolny.",
+    "previousWeek": "Poprzedni tydzień",
+    "nextWeek": "Następny tydzień",
+    "dayFull": "brak",
+    "dayFree": "{count, plural, one {# wolny} few {# wolne} many {# wolnych} other {# wolnych}}",
+    "partOfDay": {
+      "morning": "Rano",
+      "afternoon": "Po południu",
+      "evening": "Wieczorem"
+    },
+    "stepsLabel": "Kroki rezerwacji",
+    "step": {
+      "pet": "Zwierzę",
+      "service": "Usługa",
+      "time": "Termin",
+      "summary": "Podsumowanie"
+    },
+    "stepTitle": {
+      "pet": "Dla kogo jest wizyta?",
+      "service": "Jakiej wizyty potrzebujesz?",
+      "time": "Wybierz dzień i godzinę",
+      "summary": "Sprawdź i potwierdź"
+    },
+    "durationAndPrice": "{minutes} min, {price}",
+    "doctorLabel": "Lekarz",
+    "anyDoctor": "Dowolny lekarz",
+    "chosenTime": "Wybrany termin: {time}, {doctor}.",
+    "summaryPet": "Zwierzę",
+    "summaryService": "Usługa",
+    "summaryTime": "Termin",
+    "summaryDoctor": "Lekarz",
+    "change": "Zmień",
+    "reasonLabel": "Powód wizyty",
+    "optional": "opcjonalnie",
+    "reasonHint": "Np. objawy lub pytania do lekarza. Widzi to tylko klinika.",
+    "cancelPolicy": "Wizytę możesz bezpłatnie przełożyć lub odwołać online do {hours} h przed jej rozpoczęciem.",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "confirm": "Potwierdź rezerwację",
+    "booking": "Rezerwowanie…",
+    "bookedTitle": "Wizyta zarezerwowana",
+    "bookedText": "Potwierdzenie wysłaliśmy e-mailem. Dzień wcześniej przypomnimy o wizycie.",
+    "viewVisit": "Zobacz wizytę",
+    "allVisits": "Moje wizyty",
+    "addPet": "Dodaj zwierzę",
+    "noPetsTitle": "Najpierw dodaj zwierzę",
+    "noPetsText": "Wizytę rezerwujesz dla konkretnego zwierzęcia. Dodanie go zajmie chwilę.",
+    "blocked": {
+      "email": {
+        "title": "Potwierdź adres e-mail",
+        "text": "Aby umówić wizytę online, potwierdź adres e-mail linkiem z wiadomości, którą wysłaliśmy.",
+        "action": "Wyślij link ponownie"
+      },
+      "profile": {
+        "title": "Uzupełnij profil",
+        "text": "Do rezerwacji potrzebujemy imienia, nazwiska i numeru telefonu.",
+        "action": "Uzupełnij profil"
+      },
+      "limit": {
+        "title": "Osiągnięto limit wizyt",
+        "text": "Możesz mieć jednocześnie najwyżej {max} zaplanowanych wizyt. Odwołaj jedną z nich lub poczekaj, aż się odbędzie.",
+        "action": "Moje wizyty"
+      }
+    }
   },
   "account": {
     "greeting": "Dzień dobry, {name}",

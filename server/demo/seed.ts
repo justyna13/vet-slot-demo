@@ -292,6 +292,9 @@ function buildAppointments(today: Date) {
   const remainder = 200 % workdays.length;
   const appointments = [];
   let appointmentIndex = 0;
+  // Keep demo clients under the active-visit limit (5) so they can book.
+  const MAX_SEEDED_ACTIVE = 3;
+  const activeByClient = new Map<string, number>();
 
   for (const [dayIndex, workday] of workdays.entries()) {
     const extraCount =
@@ -309,6 +312,9 @@ function buildAppointments(today: Date) {
       const occupiedUntil = new Date(
         endsAt.getTime() + visitType.bufferMin * 60_000,
       );
+      const pet = petSpecs[(dayIndex * 4 + slot) % petSpecs.length];
+      const client = petOwners.get(pet.id)!;
+      const active = activeByClient.get(client.id) ?? 0;
       const status: AppointmentStatus =
         startsAt < today
           ? [
@@ -317,11 +323,12 @@ function buildAppointments(today: Date) {
               AppointmentStatus.cancelled,
               AppointmentStatus.no_show,
             ][appointmentIndex % 4]
-          : appointmentIndex % 9 === 0
+          : appointmentIndex % 9 === 0 || active >= MAX_SEEDED_ACTIVE
             ? AppointmentStatus.cancelled
             : AppointmentStatus.confirmed;
-      const pet = petSpecs[(dayIndex * 4 + slot) % petSpecs.length];
-      const client = petOwners.get(pet.id)!;
+      if (startsAt >= today && status === AppointmentStatus.confirmed) {
+        activeByClient.set(client.id, active + 1);
+      }
       const createdById =
         appointmentIndex % 3 === 0 ? "seed-user-reception" : client.userId;
       const eligibleDoctors = doctors.filter(

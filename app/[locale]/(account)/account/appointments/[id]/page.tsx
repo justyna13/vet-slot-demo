@@ -8,6 +8,7 @@ import { CancelAppointmentButton } from "@/components/account/cancel-appointment
 import { RescheduleDialog } from "@/components/account/reschedule-dialog";
 import { PageHeader } from "@/components/layout/page-header";
 import { Link } from "@/i18n/navigation";
+import { CLINIC_TIME_ZONE } from "@/lib/clinic";
 import { requireClientActor } from "@/lib/page-auth";
 import { priceFormat, visitTypeText } from "@/lib/visit-types";
 import { clientAppointmentDetailsSchema } from "@/server/api/schemas";
@@ -16,8 +17,6 @@ import { getPublicBookingRules, listActiveVisitTypes } from "@/server/catalog";
 import { ApiError } from "@/server/http/errors";
 
 type AppointmentPageProps = { params: Promise<{ id: string }> };
-
-const CLINIC_ZONE = "Europe/Warsaw";
 
 async function loadAppointment(
   id: string,
@@ -49,8 +48,10 @@ export default async function AppointmentPage({
       getFormatter(),
     ]);
 
-  const now = DateTime.now().setZone(CLINIC_ZONE);
-  const startsAt = DateTime.fromISO(appointment.startsAt).setZone(CLINIC_ZONE);
+  const now = DateTime.now().setZone(CLINIC_TIME_ZONE);
+  const startsAt = DateTime.fromISO(appointment.startsAt).setZone(
+    CLINIC_TIME_ZONE,
+  );
   const endsAt = DateTime.fromISO(appointment.endsAt);
   const changeDeadline = startsAt.minus({ hours: rules.cancellationWindowH });
   const isFuture = startsAt > now;

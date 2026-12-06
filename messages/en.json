@@ -126,12 +126,75 @@
   },
   "booking": {
     "dateLabel": "Day",
-    "previousDay": "Previous day",
-    "nextDay": "Next day",
     "slotsLegend": "Free times – {date}",
     "noSlots": "There are no free times on this day.",
     "tryNextDay": "Show next day",
-    "retry": "Try again"
+    "retry": "Try again",
+    "title": "Book a visit",
+    "intro": "Four short steps. The visit is confirmed right away when the time is free.",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "dayFull": "none",
+    "dayFree": "{count} free",
+    "partOfDay": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "stepsLabel": "Booking steps",
+    "step": {
+      "pet": "Pet",
+      "service": "Service",
+      "time": "Time",
+      "summary": "Summary"
+    },
+    "stepTitle": {
+      "pet": "Who is the visit for?",
+      "service": "What kind of visit do you need?",
+      "time": "Choose a day and time",
+      "summary": "Check and confirm"
+    },
+    "durationAndPrice": "{minutes} min, {price}",
+    "doctorLabel": "Doctor",
+    "anyDoctor": "Any doctor",
+    "chosenTime": "Chosen time: {time}, {doctor}.",
+    "summaryPet": "Pet",
+    "summaryService": "Service",
+    "summaryTime": "Time",
+    "summaryDoctor": "Doctor",
+    "change": "Change",
+    "reasonLabel": "Reason for visit",
+    "optional": "optional",
+    "reasonHint": "For example symptoms or questions for the doctor. Only the clinic sees this.",
+    "cancelPolicy": "You can move or cancel the visit online free of charge until {hours} h before it starts.",
+    "back": "Back",
+    "next": "Next",
+    "confirm": "Confirm booking",
+    "booking": "Booking…",
+    "bookedTitle": "Visit booked",
+    "bookedText": "We have sent a confirmation by e-mail and will remind you the day before.",
+    "viewVisit": "View visit",
+    "allVisits": "My visits",
+    "addPet": "Add pet",
+    "noPetsTitle": "Add a pet first",
+    "noPetsText": "A visit is booked for a specific pet. Adding one takes a moment.",
+    "blocked": {
+      "email": {
+        "title": "Confirm your e-mail address",
+        "text": "To book online, confirm your e-mail address with the link we sent you.",
+        "action": "Send the link again"
+      },
+      "profile": {
+        "title": "Complete your profile",
+        "text": "Booking needs your first name, last name and phone number.",
+        "action": "Complete profile"
+      },
+      "limit": {
+        "title": "Visit limit reached",
+        "text": "You can have at most {max} planned visits at a time. Cancel one or wait until it has taken place.",
+        "action": "My visits"
+      }
+    }
   },
   "account": {
     "greeting": "Hello, {name}",

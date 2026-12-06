@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Pencil } from "lucide-react";
 import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -8,7 +8,7 @@ import { DeletePetButton } from "@/components/account/delete-pet-button";
 import { PetFormDialog } from "@/components/account/pet-form-dialog";
 import { PetSummary } from "@/components/account/pet-summary";
 import { PageHeader } from "@/components/layout/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { requireClientActor } from "@/lib/page-auth";
 import { clientPetHistorySchema } from "@/server/api/schemas";
@@ -69,6 +69,10 @@ export default async function PetPage({ params }: PetPageProps) {
         <PageHeader
           actions={
             <>
+              <Link className={buttonVariants()} href={`/book?pet=${pet.id}`}>
+                <CalendarPlus aria-hidden className="size-4" />
+                {t("bookVisit")}
+              </Link>
               <PetFormDialog
                 pet={pet}
                 trigger={
