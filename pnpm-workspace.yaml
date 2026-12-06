@@ -1,3 +1,7 @@
+# Root-only workspace; Vercel's pnpm 11 detection expects the field.
+packages:
+  - "."
+
 allowBuilds:
   '@parcel/watcher': true
   '@prisma/engines': true

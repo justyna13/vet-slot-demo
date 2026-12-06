@@ -1,0 +1,31 @@
+# Restores the demo data of the deployed app (POST /internal/demo/reset):
+# empties every table and writes the seed again. Manual only, by the user's
+# decision; also used for the first seed after the first deployment.
+# Needs the repository variable APP_URL and the secret DEMO_RESET_SECRET
+# (same value as in the app, which must run with DEMO_MODE=true).
+name: Demo reset
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    if: ${{ vars.APP_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the demo reset endpoint
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          DEMO_RESET_SECRET: ${{ secrets.DEMO_RESET_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 180 \
+            -X POST \
+            -H "Authorization: Bearer ${DEMO_RESET_SECRET}" \
+            "${APP_URL%/}/api/v1/internal/demo/reset"
