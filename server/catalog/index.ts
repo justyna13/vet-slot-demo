@@ -55,6 +55,7 @@ export async function getPublicBookingRules() {
     cancellationWindowH: settings.cancellationWindowH,
     maxActiveAppointments: settings.maxActiveAppointments,
     bookingHorizonDays: settings.bookingHorizonDays,
+    slotStepMin: settings.slotStepMin,
   };
 }
 

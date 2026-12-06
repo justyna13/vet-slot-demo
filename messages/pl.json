@@ -492,7 +492,7 @@
   },
   "staffCalendar": {
     "title": "Kalendarz",
-    "intro": "Wizyty jednego dnia w kolumnach lekarzy lub gabinetów. Kliknij wizytę, aby zobaczyć szczegóły i akcje.",
+    "intro": "Wizyty jednego dnia w kolumnach lekarzy lub gabinetów. Kliknij wizytę, aby zobaczyć szczegóły i akcje, albo przeciągnij ją na inną godzinę lub do innej kolumny.",
     "previousWeek": "Poprzedni tydzień",
     "nextWeek": "Następny tydzień",
     "today": "Dziś",
@@ -513,7 +513,18 @@
     "cancellationReason": "Powód odwołania",
     "openVisit": "Otwórz stronę wizyty",
     "backToCalendar": "Wróć do kalendarza",
-    "actionsTitle": "Akcje"
+    "actionsTitle": "Akcje",
+    "moveTitle": "Przenieść wizytę?",
+    "moveText": "{pet} – {type}. Sprawdź nowy termin przed zapisaniem.",
+    "moveFrom": "Teraz",
+    "moveTo": "Po przeniesieniu",
+    "moveCancel": "Zostaw bez zmian",
+    "moveConfirm": "Przenieś wizytę",
+    "moving": "Przenoszenie…",
+    "moved": "Wizyta przeniesiona.",
+    "dragStarted": "Przeciągasz wizytę: {pet}.",
+    "dragEnded": "Upuszczono wizytę.",
+    "dragCancelled": "Przeciąganie anulowane."
   },
   "staffVisit": {
     "markCompleted": "Odbyła się",

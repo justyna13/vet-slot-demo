@@ -1,10 +1,27 @@
 "use client";
 
+import {
+  DndContext,
+  MouseSensor,
+  TouchSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragMoveEvent,
+} from "@dnd-kit/core";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { DateTime } from "luxon";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { z } from "zod";
 
 import { AppointmentStatus } from "@/components/account/appointment-status";
@@ -31,10 +48,13 @@ import { calendarResponseSchema } from "@/server/api/schemas";
 import { StaffAppointmentActions } from "./appointment-actions";
 import {
   clinicDayRange,
+  clinicInstant,
   clinicMinutes,
   hhmmToMinutes,
   placeInLanes,
+  snapStart,
 } from "./calendar-layout";
+import { MoveDialog, type PendingMove } from "./move-dialog";
 
 type Calendar = z.infer<typeof calendarResponseSchema>;
 type Visit = Calendar["groups"][number]["appointments"][number];
@@ -45,7 +65,12 @@ type StaffCalendarProps = {
   initialGroupBy: GroupBy;
   openingHours: { weekday: number; opensAt: string; closesAt: string }[];
   bookingHorizonDays: number;
+  /** Clinic slot grid; dropped visits snap to it. */
+  slotStepMin: number;
 };
+
+/** A visit being dragged: where it would land right now. */
+type DragState = { visitId: string; groupId: string | null; start: number };
 
 /** Height of one minute in the grid. 15 minutes = 24 px, one text line. */
 const PX_PER_MINUTE = 1.6;
@@ -76,6 +101,7 @@ export function StaffCalendar({
   initialGroupBy,
   openingHours,
   bookingHorizonDays,
+  slotStepMin,
 }: StaffCalendarProps) {
   const t = useTranslations("staffCalendar");
   const tStatus = useTranslations("account");
@@ -89,6 +115,16 @@ export function StaffCalendar({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [nowMinutes, setNowMinutes] = useState<number | null>(null);
   const [today, setToday] = useState(initialDate);
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
+  // Mouse drags start after a few pixels (a click still opens the panel);
+  // touch drags after a long press, so the grid still scrolls.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 8 },
+    }),
+  );
 
   // Clock-dependent values are set after mount (no hydration mismatch).
   useEffect(() => {
@@ -153,6 +189,82 @@ export function StaffCalendar({
 
   const time = (iso: string) =>
     format.dateTime(new Date(iso), { hour: "2-digit", minute: "2-digit" });
+  const minutesLabel = (minutes: number) => time(clinicInstant(date, minutes));
+
+  const findVisit = (id: string) => {
+    for (const group of groups) {
+      const visit = group.appointments.find((v) => v.id === id);
+      if (visit) return { group, visit };
+    }
+    return undefined;
+  };
+
+  const dropPosition = ({ active, delta, over }: DragMoveEvent) => {
+    const found = findVisit(String(active.id));
+    if (!found) return null;
+    const start = clinicMinutes(found.visit.startsAt);
+    const duration = clinicMinutes(found.visit.endsAt) - start;
+    return {
+      ...found,
+      duration,
+      groupId: over ? String(over.id) : null,
+      start: snapStart({
+        start,
+        duration,
+        deltaMinutes: delta.y / PX_PER_MINUTE,
+        step: slotStepMin,
+        min: gridStart,
+        max: gridEnd,
+      }),
+      unchanged: start,
+    };
+  };
+
+  const onDragMove = (event: DragMoveEvent) => {
+    const position = dropPosition(event);
+    if (!position) return;
+    setDrag((current) =>
+      current?.start === position.start && current.groupId === position.groupId
+        ? current
+        : {
+            visitId: position.visit.id,
+            groupId: position.groupId,
+            start: position.start,
+          },
+    );
+  };
+
+  const onDragEnd = (event: DragEndEvent) => {
+    setDrag(null);
+    const position = dropPosition(event);
+    if (!position || !position.groupId) return;
+    const target = groups.find((group) => group.id === position.groupId);
+    if (!target) return;
+    const { visit, group } = position;
+    if (position.start === position.unchanged && target.id === group.id) {
+      return;
+    }
+    setPendingMove({
+      visit: {
+        id: visit.id,
+        version: visit.version,
+        startsAt: visit.startsAt,
+        endsAt: visit.endsAt,
+        petName: visit.petName,
+        visitType: visitTypeText(tVisitTypes, visit.visitTypeCode).name,
+      },
+      from: { name: group.name },
+      to: {
+        id: target.id,
+        name: target.name,
+        startsAt: clinicInstant(date, position.start),
+        endsAt: clinicInstant(date, position.start + position.duration),
+      },
+      groupBy,
+    });
+  };
+
+  const dragged = drag ? findVisit(drag.visitId)?.visit : undefined;
 
   return (
     <div className="space-y-4">
@@ -276,154 +388,214 @@ export function StaffCalendar({
       {calendar.isError && !calendar.data ? (
         <ErrorState onRetry={() => calendar.refetch()} />
       ) : (
-        <div
-          aria-busy={calendar.isFetching}
-          className="overflow-x-auto rounded-lg border"
+        <DndContext
+          accessibility={{
+            announcements: {
+              onDragStart: ({ active }) =>
+                t("dragStarted", {
+                  pet: findVisit(String(active.id))?.visit.petName ?? "",
+                }),
+              onDragOver: () => undefined,
+              onDragMove: () => undefined,
+              onDragEnd: () => t("dragEnded"),
+              onDragCancel: () => t("dragCancelled"),
+            },
+          }}
+          onDragCancel={() => setDrag(null)}
+          onDragEnd={onDragEnd}
+          onDragMove={onDragMove}
+          sensors={sensors}
         >
           <div
-            className="grid min-w-max"
-            style={{
-              gridTemplateColumns: `3.5rem repeat(${Math.max(groups.length, 1)}, minmax(8.5rem, 1fr))`,
-            }}
+            aria-busy={calendar.isFetching}
+            className="overflow-x-auto rounded-lg border"
           >
-            <div className="bg-muted/50 border-b" />
-            {calendar.isPending
-              ? Array.from({ length: 4 }, (_, index) => (
-                  <div
-                    className="bg-muted/50 border-b border-l p-2"
-                    key={index}
-                  >
-                    <Skeleton className="h-5 w-24" />
-                  </div>
-                ))
-              : groups.map((group) => (
-                  <div
-                    className="bg-muted/50 truncate border-b border-l px-2 py-2 text-sm font-semibold"
-                    key={group.id}
-                  >
-                    {group.name}
-                  </div>
-                ))}
-
-            <div className="relative" style={{ height: gridHeight }}>
-              {hours.map((hour) => (
-                <span
-                  className="text-muted-foreground absolute right-2 -translate-y-1/2 text-xs tabular-nums"
-                  key={hour}
-                  style={{ top: top(hour * 60) }}
-                >
-                  {String(hour).padStart(2, "0")}:00
-                </span>
-              ))}
-            </div>
-
-            {groups.map((group) => {
-              const visits = placeInLanes(
-                group.appointments
-                  .filter((v) => showCancelled || v.status !== "cancelled")
-                  .map((visit) => ({
-                    ...visit,
-                    start: clinicMinutes(visit.startsAt),
-                    end: clinicMinutes(visit.endsAt),
-                  })),
-              );
-              return (
-                <div
-                  className="relative border-l"
-                  key={group.id}
-                  style={{ height: gridHeight }}
-                >
-                  {hours.map((hour) => (
+            <div
+              className="grid min-w-max"
+              style={{
+                gridTemplateColumns: `3.5rem repeat(${Math.max(groups.length, 1)}, minmax(8.5rem, 1fr))`,
+              }}
+            >
+              <div className="bg-muted/50 border-b" />
+              {calendar.isPending
+                ? Array.from({ length: 4 }, (_, index) => (
                     <div
-                      aria-hidden
-                      className="border-border/60 absolute inset-x-0 border-t"
-                      key={hour}
-                      style={{ top: top(hour * 60) }}
-                    />
+                      className="bg-muted/50 border-b border-l p-2"
+                      key={index}
+                    >
+                      <Skeleton className="h-5 w-24" />
+                    </div>
+                  ))
+                : groups.map((group) => (
+                    <div
+                      className="bg-muted/50 truncate border-b border-l px-2 py-2 text-sm font-semibold"
+                      key={group.id}
+                    >
+                      {group.name}
+                    </div>
                   ))}
-                  {group.unavailable.map((block) => {
-                    const start = Math.max(
-                      clinicMinutes(block.startsAt),
-                      gridStart,
-                    );
-                    const end = Math.min(
-                      block.endsAt >= clinicDayRange(date).to
-                        ? gridEnd
-                        : clinicMinutes(block.endsAt),
-                      gridEnd,
-                    );
-                    if (end <= start) return null;
-                    return (
-                      <div
-                        className="text-muted-foreground absolute inset-x-0 overflow-hidden bg-[repeating-linear-gradient(135deg,transparent,transparent_6px,var(--color-muted)_6px,var(--color-muted)_12px)] px-2 py-1 text-xs"
-                        key={block.startsAt}
-                        style={{
-                          top: top(start),
-                          height: (end - start) * PX_PER_MINUTE,
-                        }}
-                      >
-                        {t("unavailable", { reason: block.reason })}
-                      </div>
-                    );
-                  })}
-                  {visits.map((visit) => {
-                    const height = Math.max(
-                      (visit.end - visit.start) * PX_PER_MINUTE - 2,
-                      20,
-                    );
-                    const type = visitTypeText(
-                      tVisitTypes,
-                      visit.visitTypeCode,
-                    ).name;
-                    return (
-                      <button
-                        className={cn(
-                          "focus-visible:ring-ring absolute overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-xs leading-tight outline-none focus-visible:z-10 focus-visible:ring-2",
-                          statusStyles[visit.status],
-                          visit.isUrgent && "border-l-destructive border-l-4",
-                        )}
-                        key={visit.id}
-                        onClick={() => setSelectedId(visit.id)}
-                        style={{
-                          top: top(visit.start) + 1,
-                          height,
-                          left: `calc(${(visit.lane / visit.lanes) * 100}% + 2px)`,
-                          width: `calc(${100 / visit.lanes}% - 4px)`,
-                        }}
-                        type="button"
-                      >
-                        <span className="font-semibold tabular-nums">
-                          {time(visit.startsAt)}
-                        </span>{" "}
-                        <span className="font-semibold">{visit.petName}</span>
-                        <span className="block truncate">{type}</span>
-                        {height > 56 && (
-                          <span className="block truncate opacity-80">
-                            {visit.clientName}
-                          </span>
-                        )}
-                        <span className="sr-only">
-                          {`, ${time(visit.startsAt)}–${time(visit.endsAt)}, ${visit.clientName}, ${tStatus(`status.${visit.status}`)}${visit.isUrgent ? `, ${t("urgent")}` : ""}`}
-                        </span>
-                      </button>
-                    );
-                  })}
-                  {date === today &&
-                    nowMinutes !== null &&
-                    nowMinutes >= gridStart &&
-                    nowMinutes <= gridEnd && (
+
+              <div className="relative" style={{ height: gridHeight }}>
+                {hours.map((hour) => (
+                  <span
+                    className="text-muted-foreground absolute right-2 -translate-y-1/2 text-xs tabular-nums"
+                    key={hour}
+                    style={{ top: top(hour * 60) }}
+                  >
+                    {String(hour).padStart(2, "0")}:00
+                  </span>
+                ))}
+              </div>
+
+              {groups.map((group) => {
+                const visits = placeInLanes(
+                  group.appointments
+                    .filter((v) => showCancelled || v.status !== "cancelled")
+                    .map((visit) => ({
+                      ...visit,
+                      start: clinicMinutes(visit.startsAt),
+                      end: clinicMinutes(visit.endsAt),
+                    })),
+                );
+                return (
+                  <DropColumn height={gridHeight} id={group.id} key={group.id}>
+                    {hours.map((hour) => (
                       <div
                         aria-hidden
-                        className="bg-destructive pointer-events-none absolute inset-x-0 z-10 h-0.5"
-                        style={{ top: top(nowMinutes) }}
+                        className="border-border/60 absolute inset-x-0 border-t"
+                        key={hour}
+                        style={{ top: top(hour * 60) }}
                       />
+                    ))}
+                    {group.unavailable.map((block) => {
+                      const start = Math.max(
+                        clinicMinutes(block.startsAt),
+                        gridStart,
+                      );
+                      const end = Math.min(
+                        block.endsAt >= clinicDayRange(date).to
+                          ? gridEnd
+                          : clinicMinutes(block.endsAt),
+                        gridEnd,
+                      );
+                      if (end <= start) return null;
+                      return (
+                        <div
+                          className="text-muted-foreground absolute inset-x-0 overflow-hidden bg-[repeating-linear-gradient(135deg,transparent,transparent_6px,var(--color-muted)_6px,var(--color-muted)_12px)] px-2 py-1 text-xs"
+                          key={block.startsAt}
+                          style={{
+                            top: top(start),
+                            height: (end - start) * PX_PER_MINUTE,
+                          }}
+                        >
+                          {t("unavailable", { reason: block.reason })}
+                        </div>
+                      );
+                    })}
+                    {visits.map((visit) => {
+                      const height = Math.max(
+                        (visit.end - visit.start) * PX_PER_MINUTE - 2,
+                        20,
+                      );
+                      const type = visitTypeText(
+                        tVisitTypes,
+                        visit.visitTypeCode,
+                      ).name;
+                      // Two text lines with padding need ~36 px; shorter visits get one line.
+                      const compact = height < 36;
+                      return (
+                        <DraggableVisit
+                          className={cn(
+                            "focus-visible:ring-ring absolute overflow-hidden rounded-md border px-1.5 text-left text-xs leading-tight outline-none focus-visible:z-10 focus-visible:ring-2",
+                            compact ? "flex items-center" : "py-0.5",
+                            statusStyles[visit.status],
+                            visit.isUrgent && "border-l-destructive border-l-4",
+                          )}
+                          draggable={visit.status === "confirmed"}
+                          id={visit.id}
+                          key={visit.id}
+                          onClick={() => setSelectedId(visit.id)}
+                          style={{
+                            top: top(visit.start) + 1,
+                            height,
+                            left: `calc(${(visit.lane / visit.lanes) * 100}% + 2px)`,
+                            width: `calc(${100 / visit.lanes}% - 4px)`,
+                          }}
+                        >
+                          {compact ? (
+                            <span className="truncate">
+                              <span className="font-semibold tabular-nums">
+                                {time(visit.startsAt)}
+                              </span>{" "}
+                              <span className="font-semibold">
+                                {visit.petName}
+                              </span>
+                              , {type}
+                            </span>
+                          ) : (
+                            <>
+                              <span className="font-semibold tabular-nums">
+                                {time(visit.startsAt)}
+                              </span>{" "}
+                              <span className="font-semibold">
+                                {visit.petName}
+                              </span>
+                              <span className="block truncate">{type}</span>
+                            </>
+                          )}
+                          {height > 56 && (
+                            <span className="block truncate opacity-80">
+                              {visit.clientName}
+                            </span>
+                          )}
+                          <span className="sr-only">
+                            {`, ${time(visit.startsAt)}–${time(visit.endsAt)}, ${visit.clientName}, ${tStatus(`status.${visit.status}`)}${visit.isUrgent ? `, ${t("urgent")}` : ""}`}
+                          </span>
+                        </DraggableVisit>
+                      );
+                    })}
+                    {date === today &&
+                      nowMinutes !== null &&
+                      nowMinutes >= gridStart &&
+                      nowMinutes <= gridEnd && (
+                        <div
+                          aria-hidden
+                          className="bg-destructive pointer-events-none absolute inset-x-0 z-10 h-0.5"
+                          style={{ top: top(nowMinutes) }}
+                        />
+                      )}
+                    {drag && dragged && drag.groupId === group.id && (
+                      <div
+                        aria-hidden
+                        className="border-primary bg-primary/15 text-foreground pointer-events-none absolute inset-x-0.5 z-20 rounded-md border-2 border-dashed px-1.5 py-0.5 text-xs font-semibold tabular-nums"
+                        style={{
+                          top: top(drag.start) + 1,
+                          height: Math.max(
+                            (clinicMinutes(dragged.endsAt) -
+                              clinicMinutes(dragged.startsAt)) *
+                              PX_PER_MINUTE -
+                              2,
+                            20,
+                          ),
+                        }}
+                      >
+                        {minutesLabel(drag.start)}–
+                        {minutesLabel(
+                          drag.start +
+                            clinicMinutes(dragged.endsAt) -
+                            clinicMinutes(dragged.startsAt),
+                        )}
+                      </div>
                     )}
-                </div>
-              );
-            })}
+                  </DropColumn>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </DndContext>
       )}
+
+      <MoveDialog move={pendingMove} onClose={() => setPendingMove(null)} />
 
       <Sheet
         onOpenChange={(open) => !open && setSelectedId(null)}
@@ -493,5 +665,69 @@ export function StaffCalendar({
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+/** One calendar column; a visit dropped on it moves to its doctor or room. */
+function DropColumn({
+  id,
+  height,
+  children,
+}: {
+  id: string;
+  height: number;
+  children: ReactNode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id });
+  return (
+    <div
+      className={cn("relative border-l", isOver && "bg-primary/5")}
+      ref={setNodeRef}
+      style={{ height }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A visit block: a click opens the side panel; a confirmed visit can also
+ * be dragged with a mouse or a long press. Keyboard users move visits with
+ * "Przenieś" in the panel, so no keyboard drag is wired up.
+ */
+function DraggableVisit({
+  id,
+  draggable,
+  className,
+  style,
+  onClick,
+  children,
+}: {
+  id: string;
+  draggable: boolean;
+  className: string;
+  style: CSSProperties;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const { setNodeRef, listeners, isDragging } = useDraggable({
+    id,
+    disabled: !draggable,
+  });
+  return (
+    <button
+      className={cn(
+        className,
+        draggable && "cursor-grab touch-manipulation",
+        isDragging && "cursor-grabbing opacity-40",
+      )}
+      onClick={onClick}
+      ref={setNodeRef}
+      style={style}
+      type="button"
+      {...listeners}
+    >
+      {children}
+    </button>
   );
 }

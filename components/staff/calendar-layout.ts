@@ -64,3 +64,38 @@ export function placeInLanes<T extends { start: number; end: number }>(
   closeCluster();
   return placed;
 }
+
+/**
+ * New start of a dragged visit: the pointer offset in minutes, rounded to
+ * the clinic's slot grid (counted from local midnight, as on the server)
+ * and kept so the whole visit stays within `[min, max]`.
+ */
+export function snapStart({
+  start,
+  duration,
+  deltaMinutes,
+  step,
+  min,
+  max,
+}: {
+  start: number;
+  duration: number;
+  deltaMinutes: number;
+  step: number;
+  min: number;
+  max: number;
+}): number {
+  const snapped = Math.round((start + deltaMinutes) / step) * step;
+  const first = Math.ceil(min / step) * step;
+  const last = Math.floor((max - duration) / step) * step;
+  return Math.min(Math.max(snapped, first), Math.max(last, first));
+}
+
+/** ISO instant of `minutes` after clinic midnight of `date` (DST-safe). */
+export function clinicInstant(date: string, minutes: number): string {
+  return DateTime.fromISO(date, { zone: CLINIC_TIME_ZONE })
+    .startOf("day")
+    .plus({ minutes })
+    .toUTC()
+    .toISO()!;
+}

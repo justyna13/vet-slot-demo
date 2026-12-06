@@ -492,7 +492,7 @@
   },
   "staffCalendar": {
     "title": "Calendar",
-    "intro": "One day's visits in columns per doctor or room. Click a visit to see details and actions.",
+    "intro": "One day of visits in doctor or room columns. Click a visit for details and actions, or drag it to another time or column.",
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "today": "Today",
@@ -513,7 +513,18 @@
     "cancellationReason": "Cancellation reason",
     "openVisit": "Open the visit page",
     "backToCalendar": "Back to the calendar",
-    "actionsTitle": "Actions"
+    "actionsTitle": "Actions",
+    "moveTitle": "Move this visit?",
+    "moveText": "{pet} – {type}. Check the new time before saving.",
+    "moveFrom": "Now",
+    "moveTo": "After the move",
+    "moveCancel": "Keep as is",
+    "moveConfirm": "Move visit",
+    "moving": "Moving…",
+    "moved": "Visit moved.",
+    "dragStarted": "Dragging visit: {pet}.",
+    "dragEnded": "Visit dropped.",
+    "dragCancelled": "Drag cancelled."
   },
   "staffVisit": {
     "markCompleted": "Completed",

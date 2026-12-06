@@ -44,6 +44,7 @@ export default async function StaffCalendarPage({
         bookingHorizonDays={rules.bookingHorizonDays}
         initialDate={initialDate}
         initialGroupBy={view}
+        slotStepMin={rules.slotStepMin}
         openingHours={clinic.openingHours}
       />
     </div>
