@@ -32,6 +32,8 @@
     "signIn": "Sign in",
     "register": "Create account",
     "signOut": "Sign out",
+    "signOutEverywhere": "Sign out of all devices",
+    "signedOutEverywhere": "Signed out of all devices.",
     "userMenu": "Account menu",
     "staffPanel": "Reception panel",
     "adminPanel": "Admin panel",

@@ -32,6 +32,8 @@
     "signIn": "Zaloguj się",
     "register": "Załóż konto",
     "signOut": "Wyloguj się",
+    "signOutEverywhere": "Wyloguj ze wszystkich urządzeń",
+    "signedOutEverywhere": "Wylogowano ze wszystkich urządzeń.",
     "userMenu": "Menu konta",
     "staffPanel": "Panel recepcji",
     "adminPanel": "Panel administratora",

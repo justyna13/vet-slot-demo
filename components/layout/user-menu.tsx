@@ -4,6 +4,7 @@ import {
   CalendarDays,
   LayoutDashboard,
   LogOut,
+  MonitorSmartphone,
   PawPrint,
   User,
 } from "lucide-react";
@@ -26,11 +27,14 @@ import type { CurrentUser } from "@/lib/page-auth";
 
 type UserMenuProps = {
   user: Pick<CurrentUser, "name" | "email" | "role">;
+  /** False for the shared demo accounts, whose sessions belong to everyone. */
+  canSignOutEverywhere?: boolean;
 };
 
 export function useSignOut() {
   const router = useRouter();
   const tErrors = useTranslations("errors");
+  const tNav = useTranslations("nav");
   const [pending, setPending] = useState(false);
 
   const signOut = async () => {
@@ -46,12 +50,29 @@ export function useSignOut() {
     router.refresh();
   };
 
-  return { signOut, pending };
+  /** FR-A4: ends every session of the account, this one included. */
+  const signOutEverywhere = async () => {
+    setPending(true);
+    const result = await authClient.revokeSessions();
+    if (result.error) {
+      setPending(false);
+      toast.error(tErrors("UNKNOWN"));
+      return;
+    }
+    // The session is already gone; this only clears the cookies.
+    await authClient.signOut().catch(() => undefined);
+    setPending(false);
+    toast.success(tNav("signedOutEverywhere"));
+    router.push("/");
+    router.refresh();
+  };
+
+  return { signOut, signOutEverywhere, pending };
 }
 
-export function UserMenu({ user }: UserMenuProps) {
+export function UserMenu({ user, canSignOutEverywhere = true }: UserMenuProps) {
   const t = useTranslations("nav");
-  const { signOut, pending } = useSignOut();
+  const { signOut, signOutEverywhere, pending } = useSignOut();
   const isClient = user.role === "client";
 
   return (
@@ -112,6 +133,12 @@ export function UserMenu({ user }: UserMenuProps) {
           <LogOut aria-hidden />
           {t("signOut")}
         </DropdownMenuItem>
+        {canSignOutEverywhere && (
+          <DropdownMenuItem disabled={pending} onSelect={signOutEverywhere}>
+            <MonitorSmartphone aria-hidden />
+            {t("signOutEverywhere")}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/page-auth";
+import { isDemoMode, isDemoUser } from "@/server/auth/demo";
 
 import { MobileNav } from "./mobile-nav";
 import { NavLinks, type NavItem } from "./nav-links";
@@ -47,7 +48,14 @@ async function HeaderUser() {
     getTranslations("nav"),
   ]);
 
-  if (user) return <UserMenu user={user} />;
+  if (user) {
+    return (
+      <UserMenu
+        canSignOutEverywhere={!(isDemoMode() && isDemoUser(user.id))}
+        user={user}
+      />
+    );
+  }
 
   return (
     <div className="flex items-center gap-1 sm:gap-2">

@@ -209,11 +209,11 @@
 ## Project definition of done (plan section 17)
 
 - [~] Functional requirements implemented or explicitly deferred:
-  - Implemented: FR-A1–A3, A5–A8, FR-C1–C9, FR-R2–R7, FR-D1–D4, D6, FR-N1–N3, FR-P1–P2.
+  - Implemented: FR-A1–A8, FR-C1–C9, FR-R2–R7, FR-D1–D4, D6, FR-N1–N3, FR-P1–P2.
   - FR-A2 Google sign-in: implemented, but not configured on the demo instance (user's decision). It has no automated test with a mocked provider (Stage 2 known issue) and was not verified with real credentials.
   - FR-R1 calendar: built as a day view with a week strip and columns per doctor or room (Stage 6 decision), not a full week grid.
   - FR-D5 statistics dashboard: deferred by the user (Stage 7); `GET /admin/stats` and its unit tests exist.
-  - FR-A4 "log out of all devices": not built. Sign-out ends the current session; a password reset revokes all sessions. Found in this review; not deferred by an explicit decision.
+  - FR-A4 "log out of all devices": missing until this review, then added (ADR-022). Its review also closed a demo gap: Better Auth endpoints that change sessions, passwords or two-factor are refused for the shared demo accounts.
 - [~] Acceptance criteria of stages 0-10: satisfied, except where the user decided otherwise and the stage section says so (Playwright flows of stages 5-7, the statistics AC of stage 7, the manual accessibility pass of stage 9, the demo script and fresh-clone check of stage 10).
 - [x] Concurrency, authorization and DST tests pass in CI.
 - [x] No hard-coded UI strings; `pnpm i18n:check` passes.
