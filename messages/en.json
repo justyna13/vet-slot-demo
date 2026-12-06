@@ -301,10 +301,7 @@
     "pastVisitsTitle": "Visit history",
     "showOlder": "Show older visits ({count})"
   },
-  "staff": {
-    "clientsTitle": "Clients",
-    "placeholder": "This view is built in a later step of Stage 6."
-  },
+  "staff": {},
   "admin": {},
   "errors": {
     "INVALID_EMAIL_OR_PASSWORD": "Invalid e-mail or password.",
@@ -545,5 +542,56 @@
     "saveNote": "Save note",
     "noteSaved": "Note saved.",
     "saving": "Saving…"
+  },
+  "staffClients": {
+    "title": "Clients",
+    "intro": "Search by first or last name, e-mail address or phone number.",
+    "searchLabel": "Search clients",
+    "searchPlaceholder": "e.g. Smith, anna@, 600 100",
+    "search": "Search",
+    "resultsFor": "{count, plural, =0 {No results for “{query}”} one {# client for “{query}”} other {# clients for “{query}”}}",
+    "allClients": "{count, plural, =0 {No clients} one {# client} other {# clients}}, by last name",
+    "emptyTitle": "No clients found",
+    "emptyText": "Check the spelling, or search by phone number or e-mail address.",
+    "pagination": "Result pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "petCount": "{count, plural, =0 {no pets} one {# pet} other {# pets}}",
+    "notActivated": "Not activated",
+    "notActivatedText": "Reception created this account. The client activates it with “Forgot password” or Google sign-in on this address. Visit reminders are already sent.",
+    "backToSearch": "Back to clients",
+    "contactTitle": "Contact details",
+    "email": "E-mail address",
+    "emailUnverified": "unverified",
+    "phone": "Phone",
+    "privacyAccepted": "Data processing consent",
+    "marketing": "Clinic offers by e-mail",
+    "yes": "Yes",
+    "no": "No",
+    "createdBy": "Account created",
+    "createdByStaff": "By reception",
+    "createdBySelf": "By the client",
+    "petsTitle": "Pets",
+    "petsEmpty": "This client has no pets yet. Add a pet to book a visit for it.",
+    "upcomingTitle": "Upcoming visits",
+    "upcomingEmpty": "No visits planned.",
+    "pastTitle": "Visit history",
+    "pastEmpty": "No earlier visits."
+  },
+  "staffPet": {
+    "backToClient": "Back to client card",
+    "addVaccination": "Add vaccination",
+    "vaccinationTitle": "Vaccination: {name}",
+    "vaccinationText": "With a next dose date, the client gets an e-mail reminder before it.",
+    "vaccineName": "Vaccine",
+    "administeredOn": "Date given",
+    "nextDueOn": "Next dose",
+    "nextDueHint": "Leave empty if no repeat is needed.",
+    "nextDueAfter": "The next dose must be after the date given.",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "saveVaccination": "Save vaccination",
+    "vaccinationSaved": "Vaccination saved: {name}."
   }
 }

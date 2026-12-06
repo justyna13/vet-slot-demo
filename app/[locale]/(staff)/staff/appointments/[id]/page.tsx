@@ -82,9 +82,23 @@ export default async function StaffAppointmentPage({
           )}
         </dd>
         <dt className="text-muted-foreground">{t("client")}</dt>
-        <dd>{appointment.clientName}</dd>
+        <dd>
+          <Link
+            className="text-primary focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+            href={`/staff/clients/${appointment.clientId}`}
+          >
+            {appointment.clientName}
+          </Link>
+        </dd>
         <dt className="text-muted-foreground">{t("pet")}</dt>
-        <dd>{appointment.petName}</dd>
+        <dd>
+          <Link
+            className="text-primary focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+            href={`/staff/clients/${appointment.clientId}/pets/${appointment.petId}`}
+          >
+            {appointment.petName}
+          </Link>
+        </dd>
         <dt className="text-muted-foreground">{t("doctor")}</dt>
         <dd>{appointment.doctorName}</dd>
         <dt className="text-muted-foreground">{t("room")}</dt>

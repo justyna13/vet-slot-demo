@@ -13,17 +13,23 @@ type PetListProps = {
     birthDate: string | null;
   }[];
   now: Date;
+  /** Where a row links to; the client area by default. */
+  basePath?: string;
 };
 
 /** Pets as one list of links; the whole row opens the pet. */
-export function PetList({ pets, now }: PetListProps) {
+export function PetList({
+  pets,
+  now,
+  basePath = "/account/pets",
+}: PetListProps) {
   return (
     <ul className="divide-y rounded-xl border">
       {pets.map((pet) => (
         <li key={pet.id}>
           <Link
             className="hover:bg-accent/60 focus-visible:ring-ring flex items-center gap-4 px-4 py-3 outline-none first:rounded-t-xl last:rounded-b-xl focus-visible:ring-2 focus-visible:ring-inset"
-            href={`/account/pets/${pet.id}`}
+            href={`${basePath}/${pet.id}`}
           >
             <span className="bg-secondary text-secondary-foreground rounded-full p-2">
               <PawPrint aria-hidden className="size-5" />

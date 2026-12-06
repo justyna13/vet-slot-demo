@@ -301,10 +301,7 @@
     "pastVisitsTitle": "Historia wizyt",
     "showOlder": "Pokaż starsze wizyty ({count})"
   },
-  "staff": {
-    "clientsTitle": "Klienci",
-    "placeholder": "Ten widok powstaje w kolejnym kroku etapu 6."
-  },
+  "staff": {},
   "admin": {},
   "errors": {
     "INVALID_EMAIL_OR_PASSWORD": "Nieprawidłowy adres e-mail lub hasło.",
@@ -545,5 +542,56 @@
     "saveNote": "Zapisz notatkę",
     "noteSaved": "Notatka zapisana.",
     "saving": "Zapisywanie…"
+  },
+  "staffClients": {
+    "title": "Klienci",
+    "intro": "Szukaj po imieniu, nazwisku, adresie e-mail lub numerze telefonu.",
+    "searchLabel": "Szukaj klienta",
+    "searchPlaceholder": "np. Kowalska, anna@, 600 100",
+    "search": "Szukaj",
+    "resultsFor": "{count, plural, =0 {Brak wyników dla „{query}”} one {# klient dla „{query}”} few {# klientów dla „{query}”} many {# klientów dla „{query}”} other {# klienta dla „{query}”}}",
+    "allClients": "{count, plural, =0 {Brak klientów} one {# klient} few {# klientów} many {# klientów} other {# klienta}}, alfabetycznie po nazwisku",
+    "emptyTitle": "Nie znaleziono klientów",
+    "emptyText": "Sprawdź pisownię albo szukaj po numerze telefonu lub adresie e-mail.",
+    "pagination": "Strony wyników",
+    "previous": "Poprzednia",
+    "next": "Następna",
+    "pageOf": "Strona {page} z {pages}",
+    "petCount": "{count, plural, =0 {brak zwierząt} one {# zwierzę} few {# zwierzęta} many {# zwierząt} other {# zwierzęcia}}",
+    "notActivated": "Konto nieaktywne",
+    "notActivatedText": "Konto założyła recepcja. Klient aktywuje je przez „Nie pamiętam hasła” albo logowanie Google na ten adres. Przypomnienia o wizytach dostaje już teraz.",
+    "backToSearch": "Wróć do listy klientów",
+    "contactTitle": "Dane kontaktowe",
+    "email": "Adres e-mail",
+    "emailUnverified": "niepotwierdzony",
+    "phone": "Telefon",
+    "privacyAccepted": "Zgoda na przetwarzanie danych",
+    "marketing": "Informacje o akcjach kliniki",
+    "yes": "Tak",
+    "no": "Nie",
+    "createdBy": "Konto założone",
+    "createdByStaff": "Przez recepcję",
+    "createdBySelf": "Przez klienta",
+    "petsTitle": "Zwierzęta",
+    "petsEmpty": "Klient nie ma jeszcze zwierząt. Dodaj zwierzę, aby umówić dla niego wizytę.",
+    "upcomingTitle": "Nadchodzące wizyty",
+    "upcomingEmpty": "Brak zaplanowanych wizyt.",
+    "pastTitle": "Historia wizyt",
+    "pastEmpty": "Brak wcześniejszych wizyt."
+  },
+  "staffPet": {
+    "backToClient": "Wróć do karty klienta",
+    "addVaccination": "Dodaj szczepienie",
+    "vaccinationTitle": "Szczepienie: {name}",
+    "vaccinationText": "Jeśli podasz termin kolejnej dawki, klient dostanie przypomnienie e-mailem przed tą datą.",
+    "vaccineName": "Szczepionka",
+    "administeredOn": "Data podania",
+    "nextDueOn": "Kolejna dawka",
+    "nextDueHint": "Zostaw puste, jeśli nie trzeba powtarzać.",
+    "nextDueAfter": "Kolejna dawka musi być po dacie podania.",
+    "cancel": "Anuluj",
+    "saving": "Zapisywanie…",
+    "saveVaccination": "Zapisz szczepienie",
+    "vaccinationSaved": "Zapisano szczepienie: {name}."
   }
 }

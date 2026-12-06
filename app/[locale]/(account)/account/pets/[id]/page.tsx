@@ -7,6 +7,7 @@ import { AppointmentList } from "@/components/account/appointment-list";
 import { DeletePetButton } from "@/components/account/delete-pet-button";
 import { PetFormDialog } from "@/components/account/pet-form-dialog";
 import { PetSummary } from "@/components/account/pet-summary";
+import { VaccinationTable } from "@/components/account/vaccination-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -123,67 +124,7 @@ export default async function PetPage({ params }: PetPageProps) {
         <h2 className="text-xl font-semibold" id="vaccinations-title">
           {t("vaccinationsTitle")}
         </h2>
-        {vaccinations.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="text-muted-foreground border-b text-sm">
-                <tr>
-                  <th className="py-2 pr-4 font-medium" scope="col">
-                    {t("vaccine")}
-                  </th>
-                  <th className="py-2 pr-4 font-medium" scope="col">
-                    {t("administeredOn")}
-                  </th>
-                  <th className="py-2 font-medium" scope="col">
-                    {t("nextDueOn")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {vaccinations.map((vaccination) => {
-                  const overdue =
-                    !!vaccination.nextDueOn && vaccination.nextDueOn < today;
-                  return (
-                    <tr key={vaccination.id}>
-                      <th className="py-3 pr-4 font-semibold" scope="row">
-                        {vaccination.vaccineName}
-                      </th>
-                      <td className="py-3 pr-4 tabular-nums">
-                        {format.dateTime(
-                          dateOnly(vaccination.administeredOn),
-                          fullDate,
-                        )}
-                      </td>
-                      <td className="py-3 tabular-nums">
-                        {vaccination.nextDueOn ? (
-                          <span
-                            className={
-                              overdue
-                                ? "text-destructive font-semibold"
-                                : undefined
-                            }
-                          >
-                            {format.dateTime(
-                              dateOnly(vaccination.nextDueOn),
-                              fullDate,
-                            )}
-                            {overdue && ` (${t("overdue")})`}
-                          </span>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="text-muted-foreground border-y py-4">
-            {t("vaccinationsEmpty")}
-          </p>
-        )}
+        <VaccinationTable today={today} vaccinations={vaccinations} />
       </section>
 
       <section aria-labelledby="past-title" className="space-y-3">

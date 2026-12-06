@@ -43,6 +43,8 @@ type PetFormDialogProps = {
   trigger: ReactNode;
   /** Without a pet the dialog adds one. */
   pet?: PetFormValues;
+  /** Reception: the client the pet belongs to; uses the staff endpoints. */
+  staffClientId?: string;
 };
 
 const FIELDS = [
@@ -54,8 +56,15 @@ const FIELDS = [
   "notes",
 ] as const;
 
-/** Add or edit a pet; the same checks as `POST /pets` and `PATCH /pets/{id}`. */
-export function PetFormDialog({ trigger, pet }: PetFormDialogProps) {
+/**
+ * Add or edit a pet; the same checks as `POST /pets` and `PATCH /pets/{id}`
+ * (or their staff versions when `staffClientId` is given).
+ */
+export function PetFormDialog({
+  trigger,
+  pet,
+  staffClientId,
+}: PetFormDialogProps) {
   const t = useTranslations("account");
   const tValidation = useTranslations("validation");
   const router = useRouter();
@@ -106,14 +115,20 @@ export function PetFormDialog({ trigger, pet }: PetFormDialogProps) {
     };
     try {
       if (pet) {
-        await api.patch(`/pets/${pet.id}`, {
-          body: { ...body, birthDate: values.birthDate || null },
-        });
+        await api.patch(
+          staffClientId ? `/staff/pets/${pet.id}` : `/pets/${pet.id}`,
+          {
+            body: { ...body, birthDate: values.birthDate || null },
+          },
+        );
         toast.success(t("petSaved"));
       } else {
-        await api.post("/pets", {
-          body: { ...body, birthDate: values.birthDate || undefined },
-        });
+        await api.post(
+          staffClientId ? `/staff/clients/${staffClientId}/pets` : "/pets",
+          {
+            body: { ...body, birthDate: values.birthDate || undefined },
+          },
+        );
         toast.success(t("petAdded", { name: values.name }));
         form.reset(defaults);
       }
