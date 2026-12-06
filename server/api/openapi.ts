@@ -154,6 +154,15 @@ export function buildOpenApiDocument(endpoints: readonly Endpoint[]) {
             },
           },
         },
+        "503": {
+          description:
+            "UNAVAILABLE: the database is unreachable or timed out; retry after `Retry-After` seconds",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/Error" },
+            },
+          },
+        },
       },
     };
   }

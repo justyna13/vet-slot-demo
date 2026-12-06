@@ -698,6 +698,7 @@
     "ALREADY_EXISTS": "Taki wpis już istnieje.",
     "IN_USE": "Nie można usunąć, bo jest używane.",
     "INTERNAL": "Wystąpił błąd serwera. Spróbuj ponownie za chwilę.",
+    "UNAVAILABLE": "Serwer chwilowo nie odpowiada. Spróbuj ponownie za kilka sekund.",
     "NETWORK_ERROR": "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
     "UNKNOWN": "Coś poszło nie tak. Spróbuj ponownie.",
     "PROFILE_INCOMPLETE": "Uzupełnij imię, nazwisko i telefon w profilu, aby umówić wizytę.",

@@ -91,10 +91,19 @@ async function toClientError(response: Response): Promise<ApiClientError> {
     );
   }
 
+  // 503/504 without the contract: the platform gave up (e.g. a timeout).
+  const fallback =
+    response.status === 503 || response.status === 504
+      ? "UNAVAILABLE"
+      : response.status >= 500
+        ? "INTERNAL"
+        : "UNKNOWN";
   return new ApiClientError(
     response.status,
-    response.status >= 500 ? "INTERNAL" : "UNKNOWN",
+    fallback,
     `Unexpected response (${response.status}).`,
+    undefined,
+    retryAfterSeconds,
   );
 }
 

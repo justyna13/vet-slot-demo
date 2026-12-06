@@ -7,6 +7,7 @@ import { twoFactor } from "better-auth/plugins";
 import { getServerEnv } from "../../lib/env";
 import { writeAudit } from "../audit";
 import { prisma } from "../db/prisma";
+import { logger, serializeError } from "../logger";
 import { createAuthEmail, sendEmail } from "../email/sender";
 import { isBanActive } from "./ban";
 import { claimUnverifiedAccount, ensureClientProfile } from "./profiles";
@@ -30,8 +31,33 @@ const TWO_FACTOR_VERIFIED_PATHS = new Set([
   "/two-factor/verify-otp",
 ]);
 
+/**
+ * Better Auth's internal errors go to pino instead of the console (NFR-8):
+ * its arguments include raw Prisma errors, whose messages quote the query
+ * (session tokens, e-mails). Errors keep only their codes; other objects
+ * are left out.
+ */
+const authLogger = {
+  level: "warn",
+  log: (
+    level: "debug" | "info" | "warn" | "error",
+    message: string,
+    ...args: unknown[]
+  ) => {
+    const details = args.map((arg) =>
+      arg instanceof Error
+        ? serializeError(arg)
+        : typeof arg === "object" && arg !== null
+          ? "[object]"
+          : arg,
+    );
+    logger[level]({ source: "better-auth", details }, message);
+  },
+} as const;
+
 export const authOptions = {
   appName: "VetSlot",
+  logger: authLogger,
   baseURL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins,

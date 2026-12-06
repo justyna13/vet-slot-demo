@@ -8,7 +8,7 @@ import {
   type UserRole,
 } from "../auth/guards";
 import { getSession, type AuthSession } from "../auth/session";
-import { logger } from "../logger";
+import { createRequestLogger, requestIdFrom } from "../logger";
 import { ApiError, errorResponse, toApiError } from "./errors";
 import { consumeRateLimit, type RateLimitRule } from "./rate-limit";
 import { getClientIp, isSameOriginRequest } from "./request";
@@ -81,10 +81,32 @@ async function readJson(request: Request) {
   }
 }
 
+const REQUEST_ID_HEADER = "x-request-id";
+
+/**
+ * Adds the request id to a handler's own Response. Some have immutable
+ * headers (`Response.redirect()`), so those are copied into a new one.
+ */
+function withRequestId(response: Response, requestId: string) {
+  try {
+    response.headers.set(REQUEST_ID_HEADER, requestId);
+    return response;
+  } catch {
+    const headers = new Headers(response.headers);
+    headers.set(REQUEST_ID_HEADER, requestId);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+}
+
 /**
  * Single wrapper for every `/api/v1` Route Handler (plan section 8):
  * origin check -> authenticate -> authorize -> rate limit -> validate ->
- * call handler -> map errors to the JSON error contract.
+ * call handler -> map errors to the JSON error contract. Every response
+ * carries `x-request-id`, which server error logs include (NFR-8).
  */
 export function apiHandler<
   TParams extends z.ZodType = z.ZodUnknown,
@@ -93,6 +115,7 @@ export function apiHandler<
   TAuth extends AuthMode = AuthMode,
 >(options: ApiHandlerOptions<TParams, TBody, TQuery, TAuth>) {
   return async (request: Request, routeContext?: RouteContext) => {
+    const requestId = requestIdFrom(request.headers);
     try {
       options.guard?.(request);
 
@@ -154,11 +177,14 @@ export function apiHandler<
       >);
 
       if (result instanceof Response) {
-        return result;
+        return withRequestId(result, requestId);
       }
 
       if (result === undefined) {
-        return new Response(null, { status: 204 });
+        return new Response(null, {
+          status: 204,
+          headers: { [REQUEST_ID_HEADER]: requestId },
+        });
       }
 
       let payload: unknown = result;
@@ -172,18 +198,29 @@ export function apiHandler<
         }
         payload = parsed.data;
       }
-      return Response.json(payload, { status: options.status ?? 200 });
+      return Response.json(payload, {
+        status: options.status ?? 200,
+        headers: { [REQUEST_ID_HEADER]: requestId },
+      });
     } catch (error) {
       const apiError = toApiError(error);
 
       if (apiError.status >= 500) {
-        logger.error(
-          { err: error, path: new URL(request.url).pathname },
-          "API handler failed",
-        );
+        const log = createRequestLogger(requestId);
+        const context = {
+          err: error,
+          method: request.method,
+          path: new URL(request.url).pathname,
+        };
+        // An outage is not a bug: a warning, not an error.
+        if (apiError.status === 503) log.warn(context, "Database unavailable");
+        else log.error(context, "API handler failed");
       }
 
-      return errorResponse(apiError);
+      return errorResponse(
+        apiError,
+        new Headers({ [REQUEST_ID_HEADER]: requestId }),
+      );
     }
   };
 }

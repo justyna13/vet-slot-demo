@@ -164,11 +164,13 @@ describe("api client", () => {
         .fn()
         .mockResolvedValueOnce(new Response("<html>", { status: 404 }))
         .mockResolvedValueOnce(new Response("oops", { status: 502 }))
+        .mockResolvedValueOnce(new Response("timeout", { status: 504 }))
         .mockRejectedValueOnce(new TypeError("Failed to fetch")),
     );
 
     expect((await failure(api.get("/x"))).code).toBe("UNKNOWN");
     expect((await failure(api.get("/x"))).code).toBe("INTERNAL");
+    expect((await failure(api.get("/x"))).code).toBe("UNAVAILABLE");
     expect(await failure(api.get("/x"))).toMatchObject({
       status: 0,
       code: "NETWORK_ERROR",

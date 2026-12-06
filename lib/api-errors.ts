@@ -28,12 +28,15 @@ export type ErrorCode = (typeof API_ERROR_CODES)[number];
 
 /**
  * Codes the UI can receive besides the declared ones: `INTERNAL` from the
- * server's catch-all, `NETWORK_ERROR` when no response arrived and
- * `UNKNOWN` for a response that is not the JSON error contract.
+ * server's catch-all, `UNAVAILABLE` when the database is unreachable or
+ * timed out (any endpoint, 503 with `Retry-After`), `NETWORK_ERROR` when no
+ * response arrived and `UNKNOWN` for a response that is not the JSON error
+ * contract.
  */
 export const UI_ERROR_CODES = [
   ...API_ERROR_CODES,
   "INTERNAL",
+  "UNAVAILABLE",
   "NETWORK_ERROR",
   "UNKNOWN",
 ] as const;

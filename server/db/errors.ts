@@ -133,3 +133,65 @@ export function mapPostgresError(
   const [status, apiCode, message] = PRISMA_CODES[code];
   return new DatabaseConstraintError(status, apiCode, message, error);
 }
+
+/** Driver adapter error kinds that mean the database cannot serve requests. */
+const UNAVAILABLE_KINDS = new Set([
+  "DatabaseNotReachable",
+  "ConnectionClosed",
+  "SocketTimeout",
+  "TlsConnectionError",
+  "TooManyConnections",
+]);
+
+/**
+ * SQLSTATEs: 57014 query_canceled (statement timeout), 57P01-57P03 server
+ * shutting down or not accepting connections, 53300 too_many_connections.
+ */
+const UNAVAILABLE_SQLSTATES = new Set([
+  "57014",
+  "57P01",
+  "57P02",
+  "57P03",
+  "53300",
+]);
+
+/** Prisma codes for an unreachable server and connection timeouts. */
+const UNAVAILABLE_PRISMA_CODES = new Set(["P1001", "P1002", "P1008", "P1017"]);
+
+const UNAVAILABLE_MESSAGE =
+  /connection timeout|Connection terminated|timeout exceeded when trying to connect|Query read timeout|Can't reach database server|\bECONNREFUSED\b|\bECONNRESET\b|\bETIMEDOUT\b/i;
+
+function containsUnavailable(value: unknown, visited: Set<object>): boolean {
+  if (typeof value === "string") return UNAVAILABLE_MESSAGE.test(value);
+  if (!isRecord(value) || visited.has(value)) return false;
+  visited.add(value);
+
+  const { code, kind } = value;
+  if (typeof kind === "string" && UNAVAILABLE_KINDS.has(kind)) return true;
+  if (
+    typeof code === "string" &&
+    (UNAVAILABLE_SQLSTATES.has(code) ||
+      UNAVAILABLE_PRISMA_CODES.has(code) ||
+      UNAVAILABLE_MESSAGE.test(code))
+  ) {
+    return true;
+  }
+
+  // Better Auth wraps database errors in its own (the original in `cause`);
+  // the driver adapter nests them in `meta.driverAdapterError.cause`.
+  return (
+    Object.values(value).some((nested) =>
+      containsUnavailable(nested, visited),
+    ) ||
+    containsUnavailable(value.cause, visited) ||
+    containsUnavailable(value.message, visited)
+  );
+}
+
+/**
+ * Whether an error means the database is unreachable or too slow (connection
+ * or statement timeout), i.e. a temporary outage rather than a bug.
+ */
+export function isDatabaseUnavailable(error: unknown): boolean {
+  return containsUnavailable(error, new Set());
+}

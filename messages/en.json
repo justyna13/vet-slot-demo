@@ -698,6 +698,7 @@
     "ALREADY_EXISTS": "This entry already exists.",
     "IN_USE": "It cannot be removed because it is in use.",
     "INTERNAL": "A server error occurred. Try again in a moment.",
+    "UNAVAILABLE": "The server is temporarily unavailable. Try again in a few seconds.",
     "NETWORK_ERROR": "No connection to the server. Check your internet and try again.",
     "UNKNOWN": "Something went wrong. Try again.",
     "PROFILE_INCOMPLETE": "Fill in your first name, last name and phone in your profile to book a visit.",

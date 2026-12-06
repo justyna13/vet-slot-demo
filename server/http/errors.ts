@@ -1,7 +1,7 @@
 import { ZodError } from "zod";
 
 import { AuthorizationError } from "../auth/guards";
-import { mapPostgresError } from "../db/errors";
+import { isDatabaseUnavailable, mapPostgresError } from "../db/errors";
 
 export type ApiErrorBody = {
   error: { code: string; message: string; details?: unknown };
@@ -23,6 +23,16 @@ export class RateLimitedError extends ApiError {
   constructor(public readonly retryAfterSeconds: number) {
     super(429, "RATE_LIMITED", "Too many requests.");
     this.name = "RateLimitedError";
+  }
+}
+
+/** The database is unreachable or timed out: a temporary outage (NFR-6). */
+export class ServiceUnavailableError extends ApiError {
+  readonly retryAfterSeconds = 5;
+
+  constructor() {
+    super(503, "UNAVAILABLE", "Service temporarily unavailable.");
+    this.name = "ServiceUnavailableError";
   }
 }
 
@@ -55,10 +65,14 @@ export function toApiError(error: unknown): ApiError {
     );
   }
 
+  if (isDatabaseUnavailable(error)) {
+    return new ServiceUnavailableError();
+  }
+
   return new ApiError(500, "INTERNAL", "Internal server error.");
 }
 
-export function errorResponse(error: ApiError) {
+export function errorResponse(error: ApiError, headers = new Headers()) {
   const body: ApiErrorBody = {
     error: {
       code: error.code,
@@ -66,9 +80,10 @@ export function errorResponse(error: ApiError) {
       ...(error.details === undefined ? {} : { details: error.details }),
     },
   };
-  const headers = new Headers();
-
-  if (error instanceof RateLimitedError) {
+  if (
+    error instanceof RateLimitedError ||
+    error instanceof ServiceUnavailableError
+  ) {
     headers.set("Retry-After", String(error.retryAfterSeconds));
   }
 

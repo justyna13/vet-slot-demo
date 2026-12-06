@@ -17,10 +17,7 @@ export function afterResponse(name: string, task: () => Promise<unknown>) {
     try {
       await task();
     } catch (error) {
-      logger.warn(
-        { task: name, err: error instanceof Error ? error.message : error },
-        "After-response task failed",
-      );
+      logger.warn({ task: name, err: error }, "After-response task failed");
     }
   };
   try {

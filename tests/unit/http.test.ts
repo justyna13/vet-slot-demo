@@ -6,6 +6,7 @@ import {
   ApiError,
   errorResponse,
   RateLimitedError,
+  ServiceUnavailableError,
   toApiError,
 } from "../../server/http/errors";
 import { isSameOriginRequest } from "../../server/http/request";
@@ -97,6 +98,22 @@ describe("toApiError", () => {
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).toBe("42");
     expect((await response.json()).error.code).toBe("RATE_LIMITED");
+  });
+
+  it("maps an unreachable database to 503 UNAVAILABLE with Retry-After", async () => {
+    const error = Object.assign(new Error("Can't reach database server"), {
+      code: "P1001",
+    });
+    const apiError = toApiError(error);
+    expect(apiError).toBeInstanceOf(ServiceUnavailableError);
+    const response = errorResponse(
+      apiError,
+      new Headers({ "x-request-id": "abc" }),
+    );
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("5");
+    expect(response.headers.get("x-request-id")).toBe("abc");
+    expect((await response.json()).error.code).toBe("UNAVAILABLE");
   });
 
   it("keeps ApiError details", async () => {
