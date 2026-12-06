@@ -292,9 +292,14 @@ function buildAppointments(today: Date) {
   const remainder = 200 % workdays.length;
   const appointments = [];
   let appointmentIndex = 0;
-  // Keep demo clients under the active-visit limit (5) so they can book.
-  const MAX_SEEDED_ACTIVE = 3;
-  const activeByClient = new Map<string, number>();
+  // The one-click demo client stays under the active-visit limit (5) so the
+  // booking demo works; their surplus future visits go to other clients'
+  // pets (one visit per slot, so no pet overlaps), keeping the calendar full.
+  const MAX_DEMO_CLIENT_ACTIVE = 3;
+  const isDemoClientPet = (petId: (typeof petSpecs)[number]["id"]) =>
+    petOwners.get(petId)!.userId === DEMO_USERS.client.id;
+  const otherPets = petSpecs.filter((pet) => !isDemoClientPet(pet.id));
+  let demoClientActive = 0;
 
   for (const [dayIndex, workday] of workdays.entries()) {
     const extraCount =
@@ -312,9 +317,6 @@ function buildAppointments(today: Date) {
       const occupiedUntil = new Date(
         endsAt.getTime() + visitType.bufferMin * 60_000,
       );
-      const pet = petSpecs[(dayIndex * 4 + slot) % petSpecs.length];
-      const client = petOwners.get(pet.id)!;
-      const active = activeByClient.get(client.id) ?? 0;
       const status: AppointmentStatus =
         startsAt < today
           ? [
@@ -323,12 +325,23 @@ function buildAppointments(today: Date) {
               AppointmentStatus.cancelled,
               AppointmentStatus.no_show,
             ][appointmentIndex % 4]
-          : appointmentIndex % 9 === 0 || active >= MAX_SEEDED_ACTIVE
+          : appointmentIndex % 9 === 0
             ? AppointmentStatus.cancelled
             : AppointmentStatus.confirmed;
-      if (startsAt >= today && status === AppointmentStatus.confirmed) {
-        activeByClient.set(client.id, active + 1);
+      let pet: (typeof petSpecs)[number] =
+        petSpecs[(dayIndex * 4 + slot) % petSpecs.length];
+      if (
+        startsAt >= today &&
+        status === AppointmentStatus.confirmed &&
+        isDemoClientPet(pet.id)
+      ) {
+        if (demoClientActive >= MAX_DEMO_CLIENT_ACTIVE) {
+          pet = otherPets[(dayIndex + slot) % otherPets.length];
+        } else {
+          demoClientActive += 1;
+        }
       }
+      const client = petOwners.get(pet.id)!;
       const createdById =
         appointmentIndex % 3 === 0 ? "seed-user-reception" : client.userId;
       const eligibleDoctors = doctors.filter(

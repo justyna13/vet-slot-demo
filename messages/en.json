@@ -19,7 +19,8 @@
     "notFoundTitle": "Not found",
     "notFoundDescription": "This page does not exist or you do not have access to it.",
     "backToAccount": "Back to account",
-    "backHome": "Back to the home page"
+    "backHome": "Back to the home page",
+    "backToStaff": "Back to the calendar"
   },
   "nav": {
     "mainNav": "Main navigation",
@@ -37,7 +38,10 @@
     "dashboard": "Dashboard",
     "pets": "My pets",
     "appointments": "My visits",
-    "profile": "Profile"
+    "profile": "Profile",
+    "staffNav": "Reception sections",
+    "calendar": "Calendar",
+    "clients": "Clients"
   },
   "landing": {
     "title": "Book a veterinary visit",
@@ -297,7 +301,11 @@
     "pastVisitsTitle": "Visit history",
     "showOlder": "Show older visits ({count})"
   },
-  "staff": {},
+  "staff": {
+    "calendarTitle": "Calendar",
+    "clientsTitle": "Clients",
+    "placeholder": "This view is built in a later step of Stage 6."
+  },
   "admin": {},
   "errors": {
     "INVALID_EMAIL_OR_PASSWORD": "Invalid e-mail or password.",

@@ -19,7 +19,8 @@
     "notFoundTitle": "Nie znaleziono",
     "notFoundDescription": "Ta strona nie istnieje albo nie masz do niej dostępu.",
     "backToAccount": "Wróć do konta",
-    "backHome": "Wróć na stronę główną"
+    "backHome": "Wróć na stronę główną",
+    "backToStaff": "Wróć do kalendarza"
   },
   "nav": {
     "mainNav": "Nawigacja główna",
@@ -37,7 +38,10 @@
     "dashboard": "Pulpit",
     "pets": "Moje zwierzęta",
     "appointments": "Moje wizyty",
-    "profile": "Profil"
+    "profile": "Profil",
+    "staffNav": "Sekcje panelu recepcji",
+    "calendar": "Kalendarz",
+    "clients": "Klienci"
   },
   "landing": {
     "title": "Umów wizytę u weterynarza",
@@ -297,7 +301,11 @@
     "pastVisitsTitle": "Historia wizyt",
     "showOlder": "Pokaż starsze wizyty ({count})"
   },
-  "staff": {},
+  "staff": {
+    "calendarTitle": "Kalendarz",
+    "clientsTitle": "Klienci",
+    "placeholder": "Ten widok powstaje w kolejnym kroku etapu 6."
+  },
   "admin": {},
   "errors": {
     "INVALID_EMAIL_OR_PASSWORD": "Nieprawidłowy adres e-mail lub hasło.",

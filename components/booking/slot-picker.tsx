@@ -38,18 +38,25 @@ type SlotPickerProps = {
   /** `startsAt` of the chosen slot. */
   value: string | null;
   onChange: (slot: Slot) => void;
+  /** Staff see slots without the minimum notice (`/staff/availability`). */
+  audience?: Audience;
 };
 
+export type Audience = "client" | "staff";
+
 /** Every availability query starts with "availability", so one invalidation refreshes all. */
-export const availabilityKey = (query: AvailabilityQuery, date: string) =>
-  ["availability", { ...query, date }] as const;
+export const availabilityKey = (
+  query: AvailabilityQuery,
+  date: string,
+  audience: Audience = "client",
+) => ["availability", audience, { ...query, date }] as const;
 
 const slotsSchema = z.array(slotSchema);
 
 const fetchSlots =
-  (query: AvailabilityQuery, date: string) =>
+  (query: AvailabilityQuery, date: string, audience: Audience) =>
   ({ signal }: { signal: AbortSignal }) =>
-    api.get("/availability", {
+    api.get(audience === "staff" ? "/staff/availability" : "/availability", {
       query: { ...query, date },
       schema: slotsSchema,
       signal,
@@ -84,6 +91,7 @@ export function SlotPicker({
   maxDate,
   value,
   onChange,
+  audience = "client",
 }: SlotPickerProps) {
   const t = useTranslations("booking");
   const format = useFormatter();
@@ -101,13 +109,13 @@ export function SlotPicker({
 
   const dayQueries = useQueries({
     queries: days.map((day) => ({
-      queryKey: availabilityKey(query, day),
-      queryFn: fetchSlots(query, day),
+      queryKey: availabilityKey(query, day, audience),
+      queryFn: fetchSlots(query, day, audience),
     })),
   });
   const slots = useQuery({
-    queryKey: availabilityKey(query, date),
-    queryFn: fetchSlots(query, date),
+    queryKey: availabilityKey(query, date, audience),
+    queryFn: fetchSlots(query, date, audience),
   });
 
   // Until the user picks a day, a first day without free times moves on to

@@ -73,7 +73,7 @@ export function AuthForm({
         ) {
           router.push(
             result.data.user.twoFactorEnabled
-              ? (next ?? "/")
+              ? (next ?? "/staff")
               : "/two-factor/enroll",
           );
         } else {
@@ -134,7 +134,9 @@ export function AuthForm({
         if (result.error) {
           setError(errorMessage(result.error));
         } else {
-          router.push("/");
+          // Two-factor sign-in is required for staff only.
+          const role = result.data?.user?.role;
+          router.push(role === "client" ? "/account" : "/staff");
         }
       } else if (mode === "enroll") {
         if (!totpURI) {
@@ -160,7 +162,7 @@ export function AuthForm({
             setError(errorMessage(result.error));
           } else {
             setMessage(t("twoFactorEnabled"));
-            router.push("/");
+            router.push("/staff");
           }
         }
       }
