@@ -22,8 +22,11 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   /** Label of the button that closes the dialog; defaults to "Anuluj". */
   dismissLabel?: string;
-  /** Resolves to an error message to show, or nothing to close the dialog. */
-  onConfirm: () => Promise<string | void>;
+  /**
+   * Resolves to an error message to show (text, or text with a link), or
+   * nothing to close the dialog.
+   */
+  onConfirm: () => Promise<ReactNode | void>;
   /** Extra content between the description and the buttons, e.g. a field. */
   children?: ReactNode;
   /** e.g. until a required field is filled in. */
@@ -50,11 +53,11 @@ export function ConfirmDialog({
   const t = useTranslations("account");
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ReactNode>(null);
 
   const confirm = async () => {
     setPending(true);
-    setError("");
+    setError(null);
     const message = await onConfirm();
     setPending(false);
     if (message) setError(message);
@@ -66,7 +69,7 @@ export function ConfirmDialog({
       onOpenChange={(next) => {
         if (!pending) {
           setOpen(next);
-          setError("");
+          setError(null);
         }
       }}
       open={open}
@@ -79,9 +82,9 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {children}
         {error && (
-          <p className="text-destructive text-sm font-medium" role="alert">
+          <div className="text-destructive text-sm font-medium" role="alert">
             {error}
-          </p>
+          </div>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>

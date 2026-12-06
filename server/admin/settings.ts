@@ -5,26 +5,12 @@
  */
 import { z } from "zod";
 
+import { settingsFields } from "../../lib/schemas/admin";
 import { loadClinicSettings } from "../availability/load";
 import { prisma } from "../db/prisma";
 import { auditedWrite, changesOf, patchOf, type AdminContext } from "./shared";
 
-/** Steps that divide an hour, so the slot grid lines up with full hours. */
-const SLOT_STEPS = [5, 10, 15, 20, 30, 60];
-
-export const updateSettingsSchema = patchOf({
-  name: z.string().trim().min(1).max(100),
-  slotStepMin: z
-    .number()
-    .int()
-    .refine((v) => SLOT_STEPS.includes(v), {
-      message: `One of ${SLOT_STEPS.join(", ")}`,
-    }),
-  cancellationWindowH: z.number().int().min(0).max(168),
-  bookingHorizonDays: z.number().int().min(1).max(365),
-  minNoticeMin: z.number().int().min(0).max(10_080),
-  maxActiveAppointments: z.number().int().min(1).max(50),
-});
+export const updateSettingsSchema = patchOf(settingsFields);
 
 type SettingsRow = Awaited<ReturnType<typeof loadClinicSettings>>;
 

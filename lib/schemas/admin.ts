@@ -143,3 +143,51 @@ export type AffectedAppointment = {
   startsAt: string;
   endsAt: string;
 };
+
+// ----------------------------------------------------------------- settings
+
+/** Steps that divide an hour, so the slot grid lines up with full hours. */
+export const SLOT_STEPS = [5, 10, 15, 20, 30, 60] as const;
+
+/** Clinic settings an admin can change (the time zone is fixed). */
+export const settingsFields = {
+  name: z.string().trim().min(1).max(100),
+  slotStepMin: z
+    .number()
+    .int()
+    .refine((v) => (SLOT_STEPS as readonly number[]).includes(v)),
+  cancellationWindowH: z.number().int().min(0).max(168),
+  bookingHorizonDays: z.number().int().min(1).max(365),
+  minNoticeMin: z.number().int().min(0).max(10_080),
+  maxActiveAppointments: z.number().int().min(1).max(50),
+};
+
+export const settingsFormSchema = z.object(settingsFields);
+
+export type AdminSettings = z.output<typeof settingsFormSchema>;
+
+// -------------------------------------------------------------------- users
+
+export const USER_ROLES = ["client", "reception", "admin"] as const;
+export type UserRoleValue = (typeof USER_ROLES)[number];
+
+export const banFormSchema = z.object({
+  reason: z.string().trim().min(1).max(200),
+  /** Last day of the ban (clinic date), or "" for no end. */
+  until: z.string().refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v)),
+});
+
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRoleValue;
+  emailVerified: boolean;
+  twoFactorEnabled: boolean;
+  banned: boolean;
+  banReason: string | null;
+  banExpires: string | null;
+  createdAt: string;
+  clientId: string | null;
+  anonymized: boolean;
+};
