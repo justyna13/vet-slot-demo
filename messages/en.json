@@ -741,36 +741,59 @@
     }
   },
   "emails": {
+    "layout": {
+      "footer": "Sent automatically by {clinic}. Please do not reply; call the clinic about your visit.",
+      "authFooter": "Sent automatically by VetSlot. Please do not reply.",
+      "fallback": "If the button does not work, copy this address into your browser:",
+      "ignore": "If this was not you, ignore this message. The link is valid for a limited time."
+    },
     "resetPassword": {
       "subject": "Set your VetSlot password",
-      "intro": "We received a request to set the password for your VetSlot account. If this was not you, ignore this message. Setting a password also confirms your e-mail address.",
+      "heading": "Set your password",
+      "intro": "We received a request to set the password of your VetSlot account. Setting it also confirms your e-mail address.",
       "action": "Set password"
     },
     "verifyEmail": {
-      "subject": "Confirm your VetSlot e-mail",
-      "intro": "Thank you for registering with VetSlot. Confirm your e-mail address to sign in.",
+      "subject": "Confirm your e-mail address for VetSlot",
+      "heading": "Confirm your e-mail address",
+      "intro": "Thank you for registering with VetSlot. Confirm your e-mail address to sign in and book visits.",
       "action": "Confirm e-mail address"
+    },
+    "activation": {
+      "title": "Activate your account",
+      "text": "The clinic's reception created this account for you. To see and change your visits online, set a password on the “Forgot password” page (enter this e-mail address) or sign in with Google using the same address.",
+      "action": "Set a password"
     },
     "reminders": {
       "bookingConfirmation": {
         "subject": "Visit confirmed – {clinic}",
-        "body": "Your visit at {clinic} is confirmed for {date} at {time}."
+        "heading": "Visit confirmed",
+        "body": "Your visit at {clinic} is confirmed for {date} at {time}.",
+        "action": "See my visits"
       },
       "appointmentDayBefore": {
-        "subject": "Reminder: visit tomorrow – {clinic}",
-        "body": "This is a reminder of your visit at {clinic} tomorrow, {date} at {time}."
+        "subject": "Reminder: your visit tomorrow – {clinic}",
+        "heading": "Your visit is tomorrow",
+        "body": "A reminder of your visit at {clinic} tomorrow, {date} at {time}.",
+        "action": "See my visits"
       },
       "reschedule": {
-        "subject": "Visit rescheduled – {clinic}",
-        "body": "Your visit at {clinic} has been moved to {date} at {time}."
+        "subject": "Visit moved – {clinic}",
+        "heading": "New visit time",
+        "body": "Your visit at {clinic} has been moved to {date} at {time}.",
+        "action": "See my visits"
       },
       "cancellation": {
         "subject": "Visit cancelled – {clinic}",
-        "body": "Your visit at {clinic} on {date} at {time} has been cancelled."
+        "heading": "Visit cancelled",
+        "body": "Your visit at {clinic} on {date} at {time} has been cancelled.",
+        "action": "Book a new time"
       },
       "vaccinationDue": {
         "subject": "Vaccination due soon – {clinic}",
-        "body": "Your pet's next vaccination is due on {date}. Please book a visit at {clinic}."
+        "heading": "Vaccination due soon",
+        "body": "Your pet's next vaccination is due on {date}. You are welcome to book a visit at {clinic}.",
+        "action": "Book a visit"
       }
     }
   },

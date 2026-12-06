@@ -53,6 +53,23 @@ const APPOINTMENT_KINDS_FOR_ACTIVE_VISIT = new Set<ReminderKind>([
   ReminderKind.reschedule,
 ]);
 
+const activationSelect = {
+  createdByStaffId: true,
+  user: { select: { emailVerified: true } },
+} as const;
+
+/**
+ * A staff-created client whose e-mail is not verified has no password or
+ * Google sign-in yet (activation verifies the address, plan 7.9).
+ */
+function isActivationPending(
+  client:
+    | { createdByStaffId: string | null; user: { emailVerified: boolean } }
+    | undefined,
+) {
+  return Boolean(client?.createdByStaffId && !client.user.emailVerified);
+}
+
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -93,8 +110,19 @@ export async function sendDueReminders(
         const reminder = await tx.reminder.findUniqueOrThrow({
           where: { id: due.id },
           include: {
-            appointment: { select: { status: true, startsAt: true } },
-            vaccination: { select: { nextDueOn: true } },
+            appointment: {
+              select: {
+                status: true,
+                startsAt: true,
+                client: { select: activationSelect },
+              },
+            },
+            vaccination: {
+              select: {
+                nextDueOn: true,
+                pet: { select: { client: { select: activationSelect } } },
+              },
+            },
           },
         });
 
@@ -126,6 +154,9 @@ export async function sendDueReminders(
             reminder.kind === ReminderKind.vaccination_due
               ? reminder.vaccination!.nextDueOn!
               : appointment!.startsAt,
+          activationPending: isActivationPending(
+            appointment?.client ?? reminder.vaccination?.pet.client,
+          ),
         });
         const attempts = reminder.attempts + 1;
 

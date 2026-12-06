@@ -3,6 +3,7 @@ import { createTransport } from "nodemailer";
 import { getServerEnv } from "../../lib/env";
 import enMessages from "../../messages/en.json";
 import plMessages from "../../messages/pl.json";
+import { renderEmail } from "./layout";
 
 export type EmailMessage = {
   to: string;
@@ -14,15 +15,6 @@ export type EmailMessage = {
 export type AuthEmailKind = "resetPassword" | "verifyEmail";
 
 const emailMessages = { pl: plMessages.emails, en: enMessages.emails };
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 /**
  * In tests without SMTP, messages are kept in memory so that integration
@@ -55,14 +47,20 @@ export async function sendEmail(message: EmailMessage) {
   });
 }
 
+/** Password reset and e-mail verification, on the shared layout. */
 export function createAuthEmail(kind: AuthEmailKind, url: string) {
   const locale = getServerEnv().NEXT_PUBLIC_DEFAULT_LOCALE;
-  const { subject, intro, action } = emailMessages[locale][kind];
-  const safeUrl = escapeHtml(url);
-
-  return {
-    subject,
-    text: `${intro}\n\n${action}: ${url}`,
-    html: `<p>${escapeHtml(intro)}</p><p><a href="${safeUrl}">${escapeHtml(action)}</a></p>`,
-  };
+  const messages = emailMessages[locale];
+  const { subject, heading, intro, action } = messages[kind];
+  const { html, text } = renderEmail(
+    {
+      heading,
+      paragraphs: [intro, messages.layout.ignore],
+      action: { label: action, url },
+      fallbackLabel: messages.layout.fallback,
+      footer: messages.layout.authFooter,
+    },
+    locale,
+  );
+  return { subject, text, html };
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { createAuthEmail } from "../../server/email/sender";
 import { renderReminder } from "../../server/reminders/templates";
 
 const base = {
@@ -66,5 +67,34 @@ describe("renderReminder", () => {
       );
       expect(message.subject + message.text).not.toMatch(/\{\w+\}/);
     }
+  });
+
+  it("links to the visits, or explains activation for staff-created accounts", () => {
+    const at = new Date("2030-01-15T08:00:00Z");
+    const regular = renderReminder(
+      { ...base, kind: "booking_confirmation", at },
+      "pl",
+    );
+    expect(regular.html).toContain("/account/appointments");
+    expect(regular.text).toContain("Zobacz moje wizyty: http");
+
+    const pending = renderReminder(
+      { ...base, kind: "booking_confirmation", at, activationPending: true },
+      "pl",
+    );
+    expect(pending.html).toContain("/forgot-password");
+    expect(pending.html).not.toContain("/account/appointments");
+    expect(pending.text).toContain("Aktywuj swoje konto");
+  });
+});
+
+describe("createAuthEmail", () => {
+  it("puts the link in the button and in the plain text", () => {
+    const url = "http://localhost:3000/reset-password/abc?callbackURL=/a&b=1";
+    const email = createAuthEmail("resetPassword", url);
+    expect(email.html).toContain(
+      'href="http://localhost:3000/reset-password/abc?callbackURL=/a&amp;b=1"',
+    );
+    expect(email.text).toContain(url);
   });
 });

@@ -741,36 +741,59 @@
     }
   },
   "emails": {
+    "layout": {
+      "footer": "Wiadomość wysłana automatycznie przez {clinic}. Prosimy na nią nie odpowiadać; w sprawie wizyty zadzwoń do przychodni.",
+      "authFooter": "Wiadomość wysłana automatycznie przez VetSlot. Prosimy na nią nie odpowiadać.",
+      "fallback": "Jeśli przycisk nie działa, skopiuj ten adres do przeglądarki:",
+      "ignore": "Jeśli to nie Ty, zignoruj tę wiadomość. Link jest ważny przez ograniczony czas."
+    },
     "resetPassword": {
       "subject": "Ustaw hasło do konta VetSlot",
-      "intro": "Otrzymaliśmy prośbę o ustawienie hasła do Twojego konta VetSlot. Jeśli to nie Ty, zignoruj tę wiadomość. Ustawienie hasła potwierdza również Twój adres e-mail.",
+      "heading": "Ustaw hasło",
+      "intro": "Otrzymaliśmy prośbę o ustawienie hasła do Twojego konta VetSlot. Ustawienie hasła potwierdza również Twój adres e-mail.",
       "action": "Ustaw hasło"
     },
     "verifyEmail": {
       "subject": "Potwierdź adres e-mail w VetSlot",
-      "intro": "Dziękujemy za rejestrację w VetSlot. Potwierdź adres e-mail, aby móc się zalogować.",
+      "heading": "Potwierdź adres e-mail",
+      "intro": "Dziękujemy za rejestrację w VetSlot. Potwierdź adres e-mail, aby móc się zalogować i umawiać wizyty.",
       "action": "Potwierdź adres e-mail"
+    },
+    "activation": {
+      "title": "Aktywuj swoje konto",
+      "text": "Konto założyła dla Ciebie recepcja przychodni. Aby przeglądać i zmieniać wizyty online, ustaw hasło przez stronę „Nie pamiętam hasła” (podaj ten adres e-mail) albo zaloguj się przez Google tym samym adresem.",
+      "action": "Ustaw hasło"
     },
     "reminders": {
       "bookingConfirmation": {
         "subject": "Potwierdzenie wizyty – {clinic}",
-        "body": "Twoja wizyta w {clinic} została potwierdzona na {date}, godz. {time}."
+        "heading": "Wizyta potwierdzona",
+        "body": "Twoja wizyta w {clinic} została potwierdzona na {date}, godz. {time}.",
+        "action": "Zobacz moje wizyty"
       },
       "appointmentDayBefore": {
         "subject": "Przypomnienie o jutrzejszej wizycie – {clinic}",
-        "body": "Przypominamy o wizycie w {clinic} jutro, {date}, godz. {time}."
+        "heading": "Jutro masz wizytę",
+        "body": "Przypominamy o wizycie w {clinic} jutro, {date}, godz. {time}.",
+        "action": "Zobacz moje wizyty"
       },
       "reschedule": {
         "subject": "Zmiana terminu wizyty – {clinic}",
-        "body": "Twoja wizyta w {clinic} została przeniesiona na {date}, godz. {time}."
+        "heading": "Nowy termin wizyty",
+        "body": "Twoja wizyta w {clinic} została przeniesiona na {date}, godz. {time}.",
+        "action": "Zobacz moje wizyty"
       },
       "cancellation": {
         "subject": "Odwołanie wizyty – {clinic}",
-        "body": "Twoja wizyta w {clinic} zaplanowana na {date}, godz. {time} została odwołana."
+        "heading": "Wizyta odwołana",
+        "body": "Twoja wizyta w {clinic} zaplanowana na {date}, godz. {time} została odwołana.",
+        "action": "Umów nowy termin"
       },
       "vaccinationDue": {
         "subject": "Zbliża się termin szczepienia – {clinic}",
-        "body": "{date} przypada termin kolejnego szczepienia Twojego zwierzęcia. Zapraszamy do umówienia wizyty w {clinic}."
+        "heading": "Zbliża się termin szczepienia",
+        "body": "{date} przypada termin kolejnego szczepienia Twojego zwierzęcia. Zapraszamy do umówienia wizyty w {clinic}.",
+        "action": "Umów wizytę"
       }
     }
   },
