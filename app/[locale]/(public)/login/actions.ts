@@ -3,9 +3,6 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 
-import { getLocale } from "next-intl/server";
-
-import { redirect } from "@/i18n/navigation";
 import { auth } from "@/server/auth";
 import { DEMO_USERS, getDemoPassword, isDemoMode } from "@/server/auth/demo";
 
@@ -17,19 +14,27 @@ const destinations = {
   admin: "/admin",
 } as const;
 
-/** One-click demo sign-in (plan 9.5); refused unless DEMO_MODE=true. */
-export async function signInAsDemo(formData: FormData) {
+/**
+ * One-click demo sign-in (plan 9.5); refused unless DEMO_MODE=true.
+ *
+ * Returns where to go instead of redirecting: a redirect from a Server
+ * Action renders the target in-process, without the proxy's locale rewrite,
+ * and so ends on a 404 for unprefixed paths like `/account`.
+ */
+export async function signInAsDemo(
+  role: unknown,
+): Promise<{ destination: (typeof destinations)[keyof typeof destinations] }> {
   if (!isDemoMode()) {
     throw new Error("Demo mode is disabled.");
   }
 
-  const role = demoRoleSchema.parse(formData.get("role"));
-  const user = DEMO_USERS[role];
+  const demoRole = demoRoleSchema.parse(role);
+  const user = DEMO_USERS[demoRole];
 
   await auth.api.signInEmail({
     body: { email: user.email, password: getDemoPassword(user.id) },
     headers: await headers(),
   });
 
-  redirect({ href: destinations[role], locale: await getLocale() });
+  return { destination: destinations[demoRole] };
 }

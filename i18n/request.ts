@@ -5,12 +5,26 @@ import { getRequestConfig } from "next-intl/server";
 
 import { routing } from "./routing";
 
-export default getRequestConfig(async ({ locale }) => {
-  if (!locale) {
-    const rootLocale = await rootParams.locale();
+/**
+ * The `[locale]` root param. Next.js throws when root params are read
+ * inside a Server Action, which also happens when an action that sets
+ * cookies re-renders the current page; those requests fall back to the
+ * locale the proxy put on the request headers.
+ */
+async function resolveLocale(requestLocale: Promise<string | undefined>) {
+  try {
+    return await rootParams.locale();
+  } catch {
+    return requestLocale;
+  }
+}
 
-    if (hasLocale(routing.locales, rootLocale)) {
-      locale = rootLocale;
+export default getRequestConfig(async ({ locale, requestLocale }) => {
+  if (!locale) {
+    const resolved = await resolveLocale(requestLocale);
+
+    if (hasLocale(routing.locales, resolved)) {
+      locale = resolved;
     } else {
       notFound();
     }
