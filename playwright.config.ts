@@ -34,7 +34,10 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm exec next dev --port ${E2E_PORT}`,
-    url: E2E_BASE_URL,
+    // Playwright starts the server before globalSetup creates and seeds the
+    // database, so readiness must not depend on it: pages that read the
+    // database answer 500 until then (a fresh CI database does not exist).
+    url: `${E2E_BASE_URL}/icon.svg`,
     env: getE2eServerEnv(),
     // Safe: the port is dedicated to the e2e server and its database.
     reuseExistingServer: !process.env.CI,
