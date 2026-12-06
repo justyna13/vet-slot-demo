@@ -56,3 +56,27 @@ export function assertNotDemoRestricted(userId: string) {
     });
   }
 }
+
+/**
+ * Better Auth endpoints that change a demo account's sign-in or sessions.
+ * Demo accounts are shared by every visitor, so in demo mode these would
+ * let one visitor sign everybody out (revoke sessions), break the one-click
+ * sign-in (password, e-mail) or lock staff behind a second factor. They are
+ * refused for demo accounts even when called directly, without the UI.
+ */
+export const DEMO_LOCKED_AUTH_PATHS: ReadonlySet<string> = new Set([
+  "/change-email",
+  "/change-password",
+  "/delete-user",
+  "/link-social",
+  "/revoke-other-sessions",
+  "/revoke-session",
+  "/revoke-sessions",
+  "/set-password",
+  "/unlink-account",
+  "/update-session",
+  "/update-user",
+  "/two-factor/disable",
+  "/two-factor/enable",
+  "/two-factor/generate-backup-codes",
+]);

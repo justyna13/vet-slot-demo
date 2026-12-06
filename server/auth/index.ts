@@ -1,7 +1,11 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
-import { APIError } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
 
 import { getServerEnv } from "../../lib/env";
@@ -10,6 +14,7 @@ import { prisma } from "../db/prisma";
 import { logger, serializeError } from "../logger";
 import { createAuthEmail, sendEmail } from "../email/sender";
 import { isBanActive } from "./ban";
+import { DEMO_LOCKED_AUTH_PATHS, isDemoMode, isDemoUser } from "./demo";
 import { claimUnverifiedAccount, ensureClientProfile } from "./profiles";
 
 const env = getServerEnv();
@@ -186,6 +191,19 @@ export const authOptions = {
         },
       },
     },
+  },
+  hooks: {
+    // Demo accounts are shared by every visitor (see DEMO_LOCKED_AUTH_PATHS).
+    before: createAuthMiddleware(async (ctx) => {
+      if (!isDemoMode() || !DEMO_LOCKED_AUTH_PATHS.has(ctx.path)) return;
+      const session = await getSessionFromCtx(ctx);
+      if (session && isDemoUser(session.user.id)) {
+        throw APIError.from("FORBIDDEN", {
+          message: "Not available in the demo.",
+          code: "DEMO_RESTRICTED",
+        });
+      }
+    }),
   },
   rateLimit: {
     enabled: env.NODE_ENV !== "development",
