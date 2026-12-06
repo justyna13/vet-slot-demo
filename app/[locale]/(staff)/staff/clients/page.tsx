@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, UserPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
@@ -48,7 +48,16 @@ export default async function StaffClientsPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader description={t("intro")} title={t("title")} />
+      <PageHeader
+        actions={
+          <Link className={buttonVariants()} href="/staff/clients/new">
+            <UserPlus aria-hidden className="size-4" />
+            {t("newClient")}
+          </Link>
+        }
+        description={t("intro")}
+        title={t("title")}
+      />
 
       <form action="" className="flex max-w-xl gap-2" role="search">
         <Label className="sr-only" htmlFor="client-search">
@@ -80,6 +89,15 @@ export default async function StaffClientsPage({
         <div className="space-y-1 rounded-xl border border-dashed p-6">
           <p className="font-semibold">{t("emptyTitle")}</p>
           <p className="text-muted-foreground">{t("emptyText")}</p>
+          <Link
+            className={buttonVariants({
+              variant: "link",
+              className: "h-auto px-0",
+            })}
+            href="/staff/clients/new"
+          >
+            {t("emptyNewClient")}
+          </Link>
         </div>
       )}
 

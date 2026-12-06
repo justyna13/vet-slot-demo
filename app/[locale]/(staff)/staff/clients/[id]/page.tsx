@@ -1,4 +1,10 @@
-import { AlertTriangle, ArrowLeft, CalendarPlus, Plus } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CalendarPlus,
+  CheckCircle2,
+  Plus,
+} from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -14,7 +20,10 @@ import { requireStaffActor } from "@/lib/page-auth";
 import { getClientCard } from "@/server/clients";
 import { ApiError } from "@/server/http/errors";
 
-type ClientCardPageProps = { params: Promise<{ id: string }> };
+type ClientCardPageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 async function loadClient(
   id: string,
@@ -32,8 +41,13 @@ async function loadClient(
 const RECENT_PAST = 10;
 
 /** Client card for reception: contact details, pets and visits (audited). */
-export default async function ClientCardPage({ params }: ClientCardPageProps) {
+export default async function ClientCardPage({
+  params,
+  searchParams,
+}: ClientCardPageProps) {
   const { id } = await params;
+  // Set by the intake form: show what to do next with the new account.
+  const justCreated = (await searchParams).new === "1";
   const { actor } = await requireStaffActor(`/staff/clients/${id}`);
   const [client, t, tAccount, format] = await Promise.all([
     loadClient(id, actor),
@@ -102,6 +116,45 @@ export default async function ClientCardPage({ params }: ClientCardPageProps) {
           </p>
         )}
       </div>
+
+      {justCreated && (
+        <section
+          aria-labelledby="next-steps-title"
+          className="border-primary/40 bg-primary/5 space-y-3 rounded-xl border p-4"
+        >
+          <h2 className="font-semibold" id="next-steps-title">
+            {t("nextStepsTitle")}
+          </h2>
+          <ol className="space-y-2">
+            {(
+              [
+                ["nextStepPet", client.pets.length > 0],
+                ["nextStepBook", upcoming.length > 0],
+              ] as const
+            ).map(([key, done], index) => (
+              <li className="flex items-center gap-2" key={key}>
+                {done ? (
+                  <CheckCircle2
+                    aria-hidden
+                    className="text-primary size-5 shrink-0"
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="flex size-5 shrink-0 items-center justify-center rounded-full border text-xs font-semibold"
+                  >
+                    {index + 1}
+                  </span>
+                )}
+                <span className={done ? "text-muted-foreground" : undefined}>
+                  {t(key)}
+                  {done && <span className="sr-only"> ({t("stepDone")})</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section aria-labelledby="contact-title" className="space-y-3">
         <h2 className="text-xl font-semibold" id="contact-title">

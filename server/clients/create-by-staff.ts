@@ -8,38 +8,21 @@
  * Auth's user-create hooks therefore do not run; this service does what
  * they would (role `client`, profile row) itself.
  */
-import { z } from "zod";
+import type { z } from "zod";
 
 import { Prisma } from "../../generated/prisma/client";
 import { UserRole } from "../../generated/prisma/enums";
+import {
+  createClientByStaffSchema,
+  normalizedEmail,
+} from "../../lib/schemas/client";
 import { writeAudit } from "../audit";
 import { isStaff, type Actor } from "../auth/actor";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
 
-/** Same normalization as Better Auth (it lowercases e-mails on sign-up and lookup). */
-export const normalizedEmail = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email().max(254));
+export { createClientByStaffSchema, normalizedEmail };
 
-const name = z.string().trim().min(1).max(100);
-
-export const createClientByStaffSchema = z.object({
-  firstName: name,
-  lastName: name,
-  email: normalizedEmail,
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 ()-]{6,20}$/),
-  /** "The client gave consent to data processing (privacy policy)". */
-  privacyConsent: z.literal(true),
-  /** "The e-mail was read back to the client and confirmed". */
-  emailReadBack: z.literal(true),
-  marketingConsent: z.boolean().default(false),
-});
 export type CreateClientByStaffInput = z.input<
   typeof createClientByStaffSchema
 >;

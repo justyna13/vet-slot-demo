@@ -88,3 +88,26 @@
   - Plan flows 2 (add pet), 3 (book), 4 (see it in the account), 5 (cancel inside/outside the window), 9 (concurrent booking), 12 (booking limit) and 14 (data export) have no Playwright tests: the user decided on 2026-12-06 to stop adding e2e tests for now. The flows were checked by hand, and the rules behind them are covered by integration tests.
   - The "less than 24 h to the visit" state of the visit page was not seen on screen: the seed has no visit that close.
   - A local production run over plain HTTP logs `ERR_SSL_PROTOCOL_ERROR` for prefetches of protected pages: the CSP's `upgrade-insecure-requests` upgrades the login redirect to HTTPS. Not an issue behind HTTPS.
+
+## Stage 6 — Reception UI
+
+- Status: done; Playwright flows 6, 7 and 13 were not written (by the user's decision, see Known issues).
+- Done:
+  - Reception area: every page calls `requireStaffActor()` (no session → login, client → account, staff without 2FA → two-factor page); staff navigation in the header (no client-menu flash) and a Calendar / Clients sub-navigation. All areas use the same content width.
+  - Calendar `/staff`: one day with a column per doctor or room, week strip, date field, "show cancelled", status colours, red stripe for urgent visits, hatched time off, "now" line; live data refetched every minute (ADR-018). Short visits render on one line. A side panel and `/staff/appointments/[id]` show the visit with status actions (completed, no-show), move (slot picker), cancel with a required reason and the staff note; client and pet link to their cards.
+  - Drag and drop (`@dnd-kit/core`, mouse and long press on touch): the drop snaps to the slot grid, changes the time and the doctor or room column, and a confirm dialog shows the old and new time before the `PATCH`. No optimistic update; an error stays in the dialog and refetches the calendar. Keyboard users move visits with "Move" in the panel.
+  - Clients: search by name, e-mail or phone (GET form, paginated, shareable URL); client card with contact details, consents, "account not activated" badge, pets and visits; pet view with edit, vaccinations and "add vaccination" (queues the due-date reminder).
+  - Staff booking `/staff/clients/[id]/book` with the booking wizard (no minimum notice or visit limit). Urgent visit `/staff/clients/[id]/urgent`: any time; `409 CONFLICTS_PRESENT` lists the blocking visits with "move to the next free time", manual move and cancel, tracked from live calendar data; the visit is created only when nothing blocks it.
+  - Intake form `/staff/clients/new`: two required confirmations (the read-back one is cleared when the e-mail changes, and the address is shown large to read aloud); a registered e-mail opens the existing client instead of a duplicate; the new client card shows the next steps (add a pet, book a visit).
+- Verification:
+  - Lint, formatting, typecheck, unit tests (195), i18n check, production build, integration tests (111) and Playwright (7) pass.
+  - The user reviewed the screens herself; no screenshot scripts were used in this stage.
+- Changed along the way:
+  - The demo seed caps only the demo client at 3 active visits and moves her extra future visits to other clients instead of cancelling them.
+  - `GET /staff/calendar` and the staff visit details return the fields the UI needs (visit type id, room and client names); the booking rules include the slot step and visit types their buffer.
+  - The intake schema moved to `lib/schemas/client.ts`; new error reasons for past times, ineligible doctors and doctor time off.
+- Next: Stage 7 — admin UI.
+- Known issues:
+  - Plan flows 6 (move by drag and drop), 7 (urgent visit with conflicts) and 13 (intake with a duplicate e-mail) have no Playwright tests, by the user's decision of 2026-12-06. The rules behind them are covered by integration tests.
+  - Drag and drop has no keyboard mode; the panel's "Move" is the keyboard path.
+  - No axe scan was run for the reception pages (tablet width, light and dark): the user decided on 2026-12-06 to skip it; verification was the standard checks and her own review of the screens.
