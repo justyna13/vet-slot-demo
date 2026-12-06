@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/page-auth";
 
 import { MobileNav } from "./mobile-nav";
@@ -25,19 +24,14 @@ const staffMainNav: readonly NavItem[] = [
   { href: "/staff", label: "staffPanel" },
 ];
 
+/**
+ * The navigation depends on the role, so the header waits for the session
+ * instead of streaming it in: a placeholder would show the wrong menu for
+ * a moment. The session read is cached per request and shared with pages.
+ */
 async function navItems() {
   const user = await getCurrentUser();
   return user && user.role !== "client" ? staffMainNav : mainNav;
-}
-
-async function HeaderMobileNav() {
-  return <MobileNav items={await navItems()} />;
-}
-
-async function HeaderDesktopNav() {
-  return (
-    <NavLinks className="flex items-center gap-1" items={await navItems()} />
-  );
 }
 
 /** Sign-in links or the user menu; reads the session, so it streams in. */
@@ -70,23 +64,17 @@ async function HeaderUser() {
   );
 }
 
-export async function SiteHeader({ wide = false }: { wide?: boolean }) {
-  const [tCommon, tNav] = await Promise.all([
+export async function SiteHeader() {
+  const [tCommon, tNav, items] = await Promise.all([
     getTranslations("common"),
     getTranslations("nav"),
+    navItems(),
   ]);
 
   return (
     <header className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-40 border-b backdrop-blur">
-      <div
-        className={cn(
-          "mx-auto flex h-16 w-full items-center gap-2 px-4 sm:px-6",
-          wide ? "max-w-[96rem]" : "max-w-6xl",
-        )}
-      >
-        <Suspense fallback={<MobileNav items={mainNav} />}>
-          <HeaderMobileNav />
-        </Suspense>
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-6">
+        <MobileNav items={items} />
         <Link
           className="focus-visible:ring-ring flex items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-2"
           href="/"
@@ -95,13 +83,7 @@ export async function SiteHeader({ wide = false }: { wide?: boolean }) {
           <span>{tCommon("appName")}</span>
         </Link>
         <nav aria-label={tNav("mainNav")} className="ml-6 hidden md:block">
-          <Suspense
-            fallback={
-              <NavLinks className="flex items-center gap-1" items={mainNav} />
-            }
-          >
-            <HeaderDesktopNav />
-          </Suspense>
+          <NavLinks className="flex items-center gap-1" items={items} />
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />

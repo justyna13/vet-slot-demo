@@ -33,6 +33,8 @@ const include = {
   pet: { select: { name: true } },
   visitType: { select: { code: true } },
   doctor: { select: { displayName: true } },
+  room: { select: { name: true } },
+  client: { select: { firstName: true, lastName: true } },
 } satisfies Prisma.AppointmentInclude;
 
 type Enriched = Prisma.AppointmentGetPayload<{ include: typeof include }>;
@@ -41,6 +43,9 @@ export type AppointmentDetailsDto = AppointmentDto & {
   petName: string;
   visitTypeCode: string;
   doctorName: string;
+  /** Staff only. */
+  roomName?: string;
+  clientName?: string;
 };
 
 function details(
@@ -52,6 +57,17 @@ function details(
     petName: appointment.pet.name,
     visitTypeCode: appointment.visitType.code,
     doctorName: appointment.doctor.displayName,
+    ...(audience === "staff"
+      ? {
+          roomName: appointment.room.name,
+          clientName: [
+            appointment.client.firstName,
+            appointment.client.lastName,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        }
+      : {}),
   };
 }
 

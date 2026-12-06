@@ -7,14 +7,7 @@ import { SiteHeader } from "./site-header";
 export const MAIN_CONTENT_ID = "main-content";
 
 /** Header, one `<main>` landmark and footer for every area. */
-export async function SiteShell({
-  children,
-  wide = false,
-}: {
-  children: ReactNode;
-  /** Header and footer as wide as the reception area. */
-  wide?: boolean;
-}) {
+export async function SiteShell({ children }: { children: ReactNode }) {
   const t = await getTranslations("common");
 
   return (
@@ -25,11 +18,11 @@ export async function SiteShell({
       >
         {t("skipToContent")}
       </a>
-      <SiteHeader wide={wide} />
+      <SiteHeader />
       <main className="flex flex-1 flex-col" id={MAIN_CONTENT_ID} tabIndex={-1}>
         {children}
       </main>
-      <SiteFooter wide={wide} />
+      <SiteFooter />
     </div>
   );
 }

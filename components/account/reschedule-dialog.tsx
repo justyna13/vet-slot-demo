@@ -36,6 +36,8 @@ type RescheduleDialogProps = {
   visitDate: string;
   minDate: string;
   maxDate: string;
+  /** Staff move through `PATCH /staff/appointments/{id}`, without the client window. */
+  audience?: "client" | "staff";
 };
 
 type DoctorChoice = "same" | "any";
@@ -49,6 +51,7 @@ export function RescheduleDialog({
   visitDate,
   minDate,
   maxDate,
+  audience = "client",
 }: RescheduleDialogProps) {
   const t = useTranslations("appointments");
   const format = useFormatter();
@@ -85,13 +88,16 @@ export function RescheduleDialog({
     setPending(true);
     setError("");
     try {
-      await api.post(`/appointments/${appointment.id}/reschedule`, {
-        body: {
-          startsAt: slot.startsAt,
-          doctorId: doctor.id,
-          version: appointment.version,
-        },
-      });
+      const body = {
+        startsAt: slot.startsAt,
+        doctorId: doctor.id,
+        version: appointment.version,
+      };
+      if (audience === "staff") {
+        await api.patch(`/staff/appointments/${appointment.id}`, { body });
+      } else {
+        await api.post(`/appointments/${appointment.id}/reschedule`, { body });
+      }
     } catch (caught) {
       setPending(false);
       setError(apiErrorMessage(caught));
@@ -102,6 +108,8 @@ export function RescheduleDialog({
         setSlot(null);
         await queryClient.invalidateQueries({ queryKey: ["availability"] });
       } else {
+        // Window passed or someone else changed the visit: show fresh data.
+        await queryClient.invalidateQueries({ queryKey: ["staff-calendar"] });
         router.refresh();
       }
       return;
@@ -110,7 +118,10 @@ export function RescheduleDialog({
     setOpen(false);
     reset();
     toast.success(t("rescheduled"));
-    await queryClient.invalidateQueries({ queryKey: ["availability"] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["availability"] }),
+      queryClient.invalidateQueries({ queryKey: ["staff-calendar"] }),
+    ]);
     router.refresh();
   };
 
@@ -179,6 +190,7 @@ export function RescheduleDialog({
           date={date}
           maxDate={maxDate}
           minDate={minDate}
+          audience={audience}
           onChange={(next) => {
             setSlot(next);
             setError("");

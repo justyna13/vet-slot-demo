@@ -302,7 +302,6 @@
     "showOlder": "Show older visits ({count})"
   },
   "staff": {
-    "calendarTitle": "Calendar",
     "clientsTitle": "Clients",
     "placeholder": "This view is built in a later step of Stage 6."
   },
@@ -490,5 +489,50 @@
     "cancelConfirm": "Cancel visit",
     "keepVisit": "Keep visit",
     "cancelled": "The visit has been cancelled."
+  },
+  "staffCalendar": {
+    "title": "Calendar",
+    "intro": "One day's visits in columns per doctor or room. Click a visit to see details and actions.",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "dateLabel": "Go to day",
+    "groupByLabel": "Calendar columns",
+    "byDoctor": "Doctors",
+    "byRoom": "Rooms",
+    "showCancelled": "Show cancelled",
+    "closed": "The clinic is closed on this day",
+    "unavailable": "Unavailable: {reason}",
+    "urgent": "urgent",
+    "status": "Status",
+    "client": "Client",
+    "pet": "Pet",
+    "doctor": "Doctor",
+    "room": "Room",
+    "reason": "Reason for visit",
+    "cancellationReason": "Cancellation reason",
+    "openVisit": "Open the visit page",
+    "backToCalendar": "Back to the calendar",
+    "actionsTitle": "Actions"
+  },
+  "staffVisit": {
+    "markCompleted": "Completed",
+    "markedCompleted": "The visit is marked as completed.",
+    "markNoShow": "No-show",
+    "markedNoShow": "The visit is marked as a no-show.",
+    "noShowTitle": "Mark as no-show?",
+    "noShowText": "The client did not come. This cannot be undone.",
+    "cancel": "Cancel",
+    "cancelTitle": "Cancel the visit?",
+    "cancelText": "The client gets a cancellation e-mail and the time is freed right away.",
+    "cancelReasonLabel": "Cancellation reason (required)",
+    "cancelConfirm": "Cancel visit",
+    "keepVisit": "Keep visit",
+    "cancelled": "The visit has been cancelled.",
+    "noteLabel": "Staff note",
+    "noteHint": "Only clinic staff can see it.",
+    "saveNote": "Save note",
+    "noteSaved": "Note saved.",
+    "saving": "Saving…"
   }
 }

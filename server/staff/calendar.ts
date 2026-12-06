@@ -52,6 +52,7 @@ export async function getCalendar(query: CalendarQuery) {
     doctorName: a.doctor.displayName,
     roomId: a.roomId,
     roomName: a.room.name,
+    visitTypeId: a.visitTypeId,
     visitTypeCode: a.visitType.code,
     petId: a.petId,
     petName: a.pet.name,

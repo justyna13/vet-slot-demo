@@ -302,7 +302,6 @@
     "showOlder": "Pokaż starsze wizyty ({count})"
   },
   "staff": {
-    "calendarTitle": "Kalendarz",
     "clientsTitle": "Klienci",
     "placeholder": "Ten widok powstaje w kolejnym kroku etapu 6."
   },
@@ -490,5 +489,50 @@
     "cancelConfirm": "Odwołaj wizytę",
     "keepVisit": "Nie odwołuj",
     "cancelled": "Wizyta została odwołana."
+  },
+  "staffCalendar": {
+    "title": "Kalendarz",
+    "intro": "Wizyty jednego dnia w kolumnach lekarzy lub gabinetów. Kliknij wizytę, aby zobaczyć szczegóły i akcje.",
+    "previousWeek": "Poprzedni tydzień",
+    "nextWeek": "Następny tydzień",
+    "today": "Dziś",
+    "dateLabel": "Przejdź do dnia",
+    "groupByLabel": "Kolumny kalendarza",
+    "byDoctor": "Lekarze",
+    "byRoom": "Gabinety",
+    "showCancelled": "Pokaż odwołane",
+    "closed": "Klinika jest tego dnia zamknięta",
+    "unavailable": "Niedostępny: {reason}",
+    "urgent": "pilna",
+    "status": "Status",
+    "client": "Klient",
+    "pet": "Zwierzę",
+    "doctor": "Lekarz",
+    "room": "Gabinet",
+    "reason": "Powód wizyty",
+    "cancellationReason": "Powód odwołania",
+    "openVisit": "Otwórz stronę wizyty",
+    "backToCalendar": "Wróć do kalendarza",
+    "actionsTitle": "Akcje"
+  },
+  "staffVisit": {
+    "markCompleted": "Odbyła się",
+    "markedCompleted": "Wizyta oznaczona jako odbyta.",
+    "markNoShow": "Nieobecność",
+    "markedNoShow": "Wizyta oznaczona jako nieobecność.",
+    "noShowTitle": "Oznaczyć nieobecność?",
+    "noShowText": "Klient nie przyszedł na wizytę. Tej zmiany nie można cofnąć.",
+    "cancel": "Odwołaj",
+    "cancelTitle": "Odwołać wizytę?",
+    "cancelText": "Klient dostanie e-mail o odwołaniu, a termin zwolni się od razu.",
+    "cancelReasonLabel": "Powód odwołania (wymagany)",
+    "cancelConfirm": "Odwołaj wizytę",
+    "keepVisit": "Nie odwołuj",
+    "cancelled": "Wizyta została odwołana.",
+    "noteLabel": "Notatka personelu",
+    "noteHint": "Widzi ją tylko personel kliniki.",
+    "saveNote": "Zapisz notatkę",
+    "noteSaved": "Notatka zapisana.",
+    "saving": "Zapisywanie…"
   }
 }

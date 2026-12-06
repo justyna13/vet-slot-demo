@@ -26,6 +26,10 @@ type ConfirmDialogProps = {
   onConfirm: () => Promise<string | void>;
   /** Extra content between the description and the buttons, e.g. a field. */
   children?: ReactNode;
+  /** e.g. until a required field is filled in. */
+  confirmDisabled?: boolean;
+  /** Styling of the confirm button; irreversible actions are destructive. */
+  confirmVariant?: "destructive" | "default";
 };
 
 /**
@@ -40,6 +44,8 @@ export function ConfirmDialog({
   dismissLabel,
   onConfirm,
   children,
+  confirmDisabled = false,
+  confirmVariant = "destructive",
 }: ConfirmDialogProps) {
   const t = useTranslations("account");
   const [open, setOpen] = useState(false);
@@ -81,7 +87,11 @@ export function ConfirmDialog({
           <AlertDialogCancel disabled={pending}>
             {dismissLabel ?? t("cancel")}
           </AlertDialogCancel>
-          <Button disabled={pending} onClick={confirm} variant="destructive">
+          <Button
+            disabled={pending || confirmDisabled}
+            onClick={confirm}
+            variant={confirmVariant}
+          >
             {confirmLabel}
           </Button>
         </AlertDialogFooter>

@@ -1,7 +1,7 @@
 /** Endpoints for reception and admins (plan section 8, "Staff"); two-factor required. */
 import { z } from "zod";
 
-import { AppointmentStatus, PetSpecies } from "../../../generated/prisma/enums";
+import { AppointmentStatus } from "../../../generated/prisma/enums";
 import {
   bookAppointment,
   bookAppointmentSchema,
@@ -33,6 +33,7 @@ import { calendarQuerySchema, getCalendar } from "../../staff/calendar";
 import { recordVaccination, recordVaccinationSchema } from "../../vaccinations";
 import { endpoint } from "../endpoint";
 import {
+  calendarResponseSchema,
   idParams,
   paginated,
   petSchema,
@@ -47,28 +48,6 @@ const staff = { auth: "staff" } as const;
 const read = { name: "staff-read", windowSeconds: 60, max: 300 };
 const write = { name: "staff-write", windowSeconds: 60, max: 60 };
 
-const calendarAppointment = z.object({
-  id: z.string(),
-  startsAt: z.string(),
-  endsAt: z.string(),
-  occupiedUntil: z.string(),
-  status: z.enum(AppointmentStatus),
-  isUrgent: z.boolean(),
-  version: z.number().int(),
-  doctorId: z.string(),
-  doctorName: z.string(),
-  roomId: z.string(),
-  roomName: z.string(),
-  visitTypeCode: z.string(),
-  petId: z.string(),
-  petName: z.string(),
-  petSpecies: z.enum(PetSpecies),
-  clientId: z.string(),
-  clientName: z.string(),
-  reason: z.string().nullable(),
-  staffNote: z.string().nullable(),
-});
-
 export const getStaffCalendar = endpoint({
   ...staff,
   method: "GET",
@@ -77,23 +56,7 @@ export const getStaffCalendar = endpoint({
   tag: "Staff",
   query: calendarQuerySchema,
   rateLimit: read,
-  response: z.object({
-    groupBy: z.enum(["doctor", "room"]),
-    groups: z.array(
-      z.object({
-        id: z.string(),
-        name: z.string(),
-        unavailable: z.array(
-          z.object({
-            startsAt: z.string(),
-            endsAt: z.string(),
-            reason: z.string(),
-          }),
-        ),
-        appointments: z.array(calendarAppointment),
-      }),
-    ),
-  }),
+  response: calendarResponseSchema,
   handler: ({ query }) => getCalendar(query),
 });
 

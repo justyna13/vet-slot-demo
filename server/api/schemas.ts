@@ -67,8 +67,11 @@ const detailsFields = {
 };
 export const clientAppointmentDetailsSchema =
   clientAppointmentSchema.extend(detailsFields);
-export const staffAppointmentDetailsSchema =
-  staffAppointmentSchema.extend(detailsFields);
+export const staffAppointmentDetailsSchema = staffAppointmentSchema.extend({
+  ...detailsFields,
+  roomName: z.string(),
+  clientName: z.string(),
+});
 
 const historyAppointment = {
   id: z.string(),
@@ -99,3 +102,45 @@ export const staffPetHistorySchema = z.object({
   vaccinations: z.array(vaccinationSchema),
 });
 export { vaccinationSchema };
+
+/** One visit in the reception calendar (`GET /staff/calendar`). */
+const calendarAppointment = z.object({
+  id: z.string(),
+  startsAt: z.string(),
+  endsAt: z.string(),
+  occupiedUntil: z.string(),
+  status: z.enum(AppointmentStatus),
+  isUrgent: z.boolean(),
+  version: z.number().int(),
+  doctorId: z.string(),
+  doctorName: z.string(),
+  roomId: z.string(),
+  roomName: z.string(),
+  visitTypeId: z.string(),
+  visitTypeCode: z.string(),
+  petId: z.string(),
+  petName: z.string(),
+  petSpecies: z.enum(PetSpecies),
+  clientId: z.string(),
+  clientName: z.string(),
+  reason: z.string().nullable(),
+  staffNote: z.string().nullable(),
+});
+
+export const calendarResponseSchema = z.object({
+  groupBy: z.enum(["doctor", "room"]),
+  groups: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      unavailable: z.array(
+        z.object({
+          startsAt: z.string(),
+          endsAt: z.string(),
+          reason: z.string(),
+        }),
+      ),
+      appointments: z.array(calendarAppointment),
+    }),
+  ),
+});
