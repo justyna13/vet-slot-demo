@@ -157,12 +157,12 @@
 
 ## Stage 9 — Hardening and quality
 
-- Status: done; the manual accessibility pass was skipped by the user's decision (see NFR-4). CI on GitHub is checked by the user after she pushes.
+- Status: done; the manual accessibility pass was skipped by the user's decision (see NFR-4). CI on GitHub is green (quality, integration and e2e jobs), confirmed by the user on 2026-12-06.
 - Done:
   - Security and dependencies: the high `effect` advisory is fixed with a pnpm override; CI runs `pnpm audit --audit-level=high`; Dependabot updates npm weekly and GitHub Actions monthly. `docs/security.md` maps plan section 12 to the code, with one accepted exception (the staff client search keeps `?q=` in the URL). `docs/privacy.md` lists the personal data, consents, rights and retention.
   - Errors and logs (ADR-021): `x-request-id` on every API response and in server error logs; an unreachable or timed-out database answers `503 UNAVAILABLE` with `Retry-After` and a friendly message; driver timeouts (10 s connect, 30 s query); a log serializer that keeps only codes for Prisma errors, whose messages quote query values, also for Better Auth's internal logs; `app/global-error.tsx` for errors in the root layout.
   - Performance (NFR-7): `pnpm perf:check` and `docs/performance.md`.
-  - CI: the Prisma client is generated on install (`postinstall`). It is not committed, so a fresh checkout type-checked against missing types and failed with implicit `any` errors. Playwright keeps traces and now also screenshots of failed tests; CI uploads them as an artifact.
+  - CI: the Prisma client is generated on install (`postinstall`). It is not committed, so a fresh checkout type-checked against missing types and failed with implicit `any` errors. Playwright keeps traces and now also screenshots of failed tests; CI uploads them as an artifact. The e2e job timed out on its first CI run: Playwright starts the web server before `globalSetup` creates `vet_slot_e2e`, and the readiness check hit the home page, which reads the database and answered 500. It now checks `/icon.svg`. Locally the database was left over from earlier runs, so it never showed.
 - Verification:
   - Lint, formatting, typecheck, i18n check, unit tests (216), integration tests (112) and production build pass locally; the quality job was also re-run in a clean checkout as CI does it.
   - As in stages 7-8, integration tests ran against the migrated test database without a reset, and the Playwright suite was not run (its setup resets `vet_slot_e2e`, which the classifier blocks).
@@ -176,10 +176,9 @@
   - [x] NFR-7 Performance: availability for one day about 12 ms median on seeded data (target < 300 ms), constant query count (no N+1), existing indexes used (`docs/performance.md`). Known limit there: the overlap queries scan earlier history.
   - [x] NFR-8 Observability: JSON logs (pino) with request id, personal data removed (redaction and the error serializer), error boundaries per area, 404 pages and `global-error`.
   - [x] NFR-9 i18n: texts in `messages/*.json`; `pnpm i18n:check` keeps the locales in sync and checks key references; dates, numbers and prices use next-intl formatters. There is no lint rule against literal strings, so this relies on review.
-  - [x] NFR-10 Quality: ESLint, Prettier, TypeScript strict, conventional commits; CI runs lint, format, typecheck, unit, integration with coverage, i18n, audit, build and Playwright. Green on GitHub to be confirmed by the user after the push.
+  - [x] NFR-10 Quality: ESLint, Prettier, TypeScript strict, conventional commits; CI runs lint, format, typecheck, unit, integration with coverage, i18n, audit, build and Playwright; all jobs green on GitHub.
   - [~] NFR-11 Documentation: ERD (`docs/erd.md`), ADRs (`docs/decisions.md`), OpenAPI (`/api/docs`), security and privacy notes are done; the full README (architecture, screenshots, known limits) is Stage 10 work.
   - [x] NFR-12 Theming: light and dark theme, system preference by default, toggle in the header.
 - Next: Stage 10 — deployment and documentation (Neon, Vercel, e-mail provider, cron secrets, README). Carry over the README items from Stage 4.
 - Known issues:
-  - The Playwright config change (screenshots on failure) was not exercised locally; CI will run it.
   - `query_timeout` stops waiting for a slow query but does not cancel it in the database (ADR-021).
