@@ -2,6 +2,7 @@ import {
   CalendarClock,
   ClipboardList,
   DoorOpen,
+  ScrollText,
   Settings,
   Stethoscope,
   UserCog,
@@ -20,4 +21,5 @@ export const adminSections = [
   { href: "/admin/schedule", label: "adminSchedule", icon: CalendarClock },
   { href: "/admin/users", label: "adminUsers", icon: UserCog },
   { href: "/admin/settings", label: "adminSettings", icon: Settings },
+  { href: "/admin/audit-log", label: "adminAuditLog", icon: ScrollText },
 ] as const satisfies readonly NavItem[];
