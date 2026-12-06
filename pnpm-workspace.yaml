@@ -4,3 +4,8 @@ allowBuilds:
   '@swc/core': true
   esbuild: true
   prisma: true
+
+# effect <=3.22.0 has a ReDoS advisory (GHSA-7589-6fvf-x4pw); prisma's
+# @prisma/config pins 3.20.0. Remove once prisma ships a fixed version.
+overrides:
+  effect: 3.22.6

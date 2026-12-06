@@ -1,0 +1,22 @@
+# Dependency updates (plan 9.1 and 12). Weekly npm updates are grouped so
+# one pull request carries the minor/patch bumps; majors arrive one by one
+# because they need reading the changelog (e.g. better-auth, next, prisma).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
