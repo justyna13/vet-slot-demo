@@ -154,3 +154,32 @@
   - The e-mail provider for production is not chosen yet (stage 10).
   - GitHub may start scheduled runs late and disables them after 60 days without repository activity; the README says so.
   - E-mails are rendered in the default locale (`NEXT_PUBLIC_DEFAULT_LOCALE`); there is no per-user language yet.
+
+## Stage 9 — Hardening and quality
+
+- Status: done; the manual accessibility pass was skipped by the user's decision (see NFR-4). CI on GitHub is checked by the user after she pushes.
+- Done:
+  - Security and dependencies: the high `effect` advisory is fixed with a pnpm override; CI runs `pnpm audit --audit-level=high`; Dependabot updates npm weekly and GitHub Actions monthly. `docs/security.md` maps plan section 12 to the code, with one accepted exception (the staff client search keeps `?q=` in the URL). `docs/privacy.md` lists the personal data, consents, rights and retention.
+  - Errors and logs (ADR-021): `x-request-id` on every API response and in server error logs; an unreachable or timed-out database answers `503 UNAVAILABLE` with `Retry-After` and a friendly message; driver timeouts (10 s connect, 30 s query); a log serializer that keeps only codes for Prisma errors, whose messages quote query values, also for Better Auth's internal logs; `app/global-error.tsx` for errors in the root layout.
+  - Performance (NFR-7): `pnpm perf:check` and `docs/performance.md`.
+  - CI: the Prisma client is generated on install (`postinstall`). It is not committed, so a fresh checkout type-checked against missing types and failed with implicit `any` errors. Playwright keeps traces and now also screenshots of failed tests; CI uploads them as an artifact.
+- Verification:
+  - Lint, formatting, typecheck, i18n check, unit tests (216), integration tests (112) and production build pass locally; the quality job was also re-run in a clean checkout as CI does it.
+  - As in stages 7-8, integration tests ran against the migrated test database without a reset, and the Playwright suite was not run (its setup resets `vet_slot_e2e`, which the classifier blocks).
+- NFR checklist:
+  - [x] NFR-1 Integrity: exclusion constraints on doctor, room and pet overlap, transactions with retry on write conflicts; `tests/integration/concurrency.test.ts` books the same slot in parallel.
+  - [x] NFR-2 Time: UTC in the database, `Europe/Warsaw` in the UI and e-mails (Luxon); unit tests cover the spring and autumn changes for slots, calendar layout and schedule ranges. Reminder times are tested for the spring change only, by the user's decision (Stage 8).
+  - [x] NFR-3 Security: `docs/security.md` (section 12 mapped to the code, CSP and headers, audit in CI, Dependabot).
+  - [~] NFR-4 Accessibility: justified, not fully ticked. Stage 5: axe (WCAG 2.1 A/AA) on 16 client and public views, light and dark, desktop and mobile, 64 scans with no violations; Lighthouse accessibility 100; booking by keyboard only checked by hand. The manual keyboard and screen-reader pass of this stage was skipped by the user's decision (2026-12-06), and the reception and admin areas had no axe scan (Stage 6-7 decisions). Known gap: calendar drag and drop has no keyboard mode; "Move" in the visit panel is the keyboard path.
+  - [x] NFR-5 Responsive: mobile-first layouts (axe and Lighthouse at 390 px in Stage 5); the reception calendar was reviewed by the user at tablet width.
+  - [x] NFR-6 UX: loading skeletons, empty states, and error states with retry in every area (public, account, reception, admin); database cold starts and outages give a friendly 503 message instead of a hang (ADR-021).
+  - [x] NFR-7 Performance: availability for one day about 12 ms median on seeded data (target < 300 ms), constant query count (no N+1), existing indexes used (`docs/performance.md`). Known limit there: the overlap queries scan earlier history.
+  - [x] NFR-8 Observability: JSON logs (pino) with request id, personal data removed (redaction and the error serializer), error boundaries per area, 404 pages and `global-error`.
+  - [x] NFR-9 i18n: texts in `messages/*.json`; `pnpm i18n:check` keeps the locales in sync and checks key references; dates, numbers and prices use next-intl formatters. There is no lint rule against literal strings, so this relies on review.
+  - [x] NFR-10 Quality: ESLint, Prettier, TypeScript strict, conventional commits; CI runs lint, format, typecheck, unit, integration with coverage, i18n, audit, build and Playwright. Green on GitHub to be confirmed by the user after the push.
+  - [~] NFR-11 Documentation: ERD (`docs/erd.md`), ADRs (`docs/decisions.md`), OpenAPI (`/api/docs`), security and privacy notes are done; the full README (architecture, screenshots, known limits) is Stage 10 work.
+  - [x] NFR-12 Theming: light and dark theme, system preference by default, toggle in the header.
+- Next: Stage 10 — deployment and documentation (Neon, Vercel, e-mail provider, cron secrets, README). Carry over the README items from Stage 4.
+- Known issues:
+  - The Playwright config change (screenshots on failure) was not exercised locally; CI will run it.
+  - `query_timeout` stops waiting for a slow query but does not cancel it in the database (ADR-021).

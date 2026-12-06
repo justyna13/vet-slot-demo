@@ -18,6 +18,7 @@ export default defineConfig({
     locale: "pl-PL",
     timezoneId: "Europe/Warsaw",
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   projects: [
     {
