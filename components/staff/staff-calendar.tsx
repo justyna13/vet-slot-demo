@@ -268,7 +268,7 @@ export function StaffCalendar({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex items-center gap-1">
           <Button
             aria-label={t("previousWeek")}
@@ -340,14 +340,14 @@ export function StaffCalendar({
 
         <div
           aria-label={t("groupByLabel")}
-          className="bg-muted inline-flex rounded-md p-1"
+          className="bg-muted inline-flex h-9 items-center rounded-md p-1"
           role="group"
         >
           {(["doctor", "room"] as const).map((option) => (
             <button
               aria-pressed={groupBy === option}
               className={cn(
-                "focus-visible:ring-ring rounded px-3 py-1 text-sm font-medium outline-none focus-visible:ring-2",
+                "focus-visible:ring-ring h-7 rounded px-3 text-sm font-medium outline-none focus-visible:ring-2",
                 groupBy === option
                   ? "bg-background shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
@@ -361,7 +361,7 @@ export function StaffCalendar({
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex h-9 items-center gap-2">
           <Checkbox
             checked={showCancelled}
             id={cancelledId}
