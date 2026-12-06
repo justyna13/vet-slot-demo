@@ -62,3 +62,29 @@
 - Known issues:
   - Google sign-in and account linking still have no automated test with a mocked provider (from Stage 2).
   - The real demo reset was checked by hand against the test database; the integration test mocks it so that it does not wipe data other test files use in parallel.
+
+## Stage 5 — Client UI
+
+- Status: done; Playwright flows 2-5, 9, 12 and 14 were not written (by the user's decision, see Known issues). The axe and Lighthouse criteria pass.
+- Done:
+  - UI foundation (ADR-018): pages read data in Server Components through the services; every write is a fetch to `/api/v1` (`lib/api-client.ts`) followed by `router.refresh()`; slots are live data with TanStack Query; forms use react-hook-form with the shared Zod schemas and translated messages. Site shell with skip link, header, mobile menu, account navigation, theme toggle, 404 and error pages.
+  - Landing page with prices and rules read from the clinic settings, opening hours, FAQ; privacy page.
+  - Account area: dashboard (e-mail and profile alerts, next visits, pets); pets list, add/edit dialog, delete with a conflict message; pet page with upcoming visits, vaccinations and visit history; profile form, one-click data export and account deletion.
+  - Visits: upcoming and history views (new `scope` filter on `GET /appointments/mine`), visit page with the online change deadline, cancel dialog with an optional reason, reschedule dialog.
+  - Booking wizard `/book`: pet, service, time (optional doctor) and summary, confirmation screen. Week strip that marks days without free times, times grouped by part of day in clinic time, first free day chosen automatically. Unverified e-mail, incomplete profile, visit limit and missing pets are shown before the wizard; `SLOT_TAKEN` keeps every other choice.
+- Verification:
+  - Lint, formatting, typecheck, unit tests (190), i18n check, production build, integration tests (111) and Playwright (7: shell, guard, 404, mobile menu, Flow 1 register) pass.
+  - axe (WCAG 2.1 A/AA) on 16 views — public pages, every account page, pet dialog and two wizard steps — in light and dark theme, desktop and 390 px mobile: 64 scans, no violations.
+  - Lighthouse 12 on a production build (local): accessibility 100 on the landing page and `/book`, mobile and desktop; performance 90-93 mobile, 100 desktop; best practices 96-100; SEO 100.
+  - Checked by hand with screenshots, with the browser in another time zone (`America/New_York`): every flow of the step, the reschedule and cancel round trip, booking by mouse and by keyboard only, the visit-limit screen.
+- Changed along the way:
+  - Demo sign-in returns the destination instead of redirecting from the Server Action (a redirect rendered a 404 without the locale rewrite).
+  - The proxy now also runs for `next/link` prefetches: it rewrites paths to the locale, and skipping it (as the Next CSP guide suggests) made the prefetch of `/` a 404 in production.
+  - Appointment transactions retry on a write conflict or deadlock (P2034); the concurrency test failed intermittently with a 500 instead of `SLOT_TAKEN`.
+  - Shared form schemas moved to `lib/schemas/`; darker destructive colour for AA contrast; Zod runs without JIT in the browser (its eval probe was reported by the CSP); favicon; `next-env.d.ts` is no longer tracked.
+  - The demo seed keeps each client at no more than 3 active visits so demo clients can book (the limit is 5); extra future visits are seeded as cancelled.
+- Next: Stage 6 — reception UI. Carry over the README items from Stage 4 (data export without re-authentication, retention of anonymised history, demo reset).
+- Known issues:
+  - Plan flows 2 (add pet), 3 (book), 4 (see it in the account), 5 (cancel inside/outside the window), 9 (concurrent booking), 12 (booking limit) and 14 (data export) have no Playwright tests: the user decided on 2026-12-06 to stop adding e2e tests for now. The flows were checked by hand, and the rules behind them are covered by integration tests.
+  - The "less than 24 h to the visit" state of the visit page was not seen on screen: the seed has no visit that close.
+  - A local production run over plain HTTP logs `ERR_SSL_PROTOCOL_ERROR` for prefetches of protected pages: the CSP's `upgrade-insecure-requests` upgrades the login redirect to HTTPS. Not an issue behind HTTPS.
