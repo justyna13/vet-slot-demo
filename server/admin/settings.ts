@@ -5,7 +5,6 @@
  */
 import { z } from "zod";
 
-import { assertNotDemoRestricted } from "../auth/demo";
 import { loadClinicSettings } from "../availability/load";
 import { prisma } from "../db/prisma";
 import { auditedWrite, changesOf, patchOf, type AdminContext } from "./shared";
@@ -50,7 +49,6 @@ export function updateSettings(
   rawInput: z.input<typeof updateSettingsSchema>,
   context: AdminContext,
 ) {
-  assertNotDemoRestricted(context.actor.userId);
   const input = updateSettingsSchema.parse(rawInput);
   return auditedWrite(
     context,

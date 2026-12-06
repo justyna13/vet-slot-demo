@@ -44,9 +44,10 @@ export function getDemoPassword(userId: string) {
 }
 
 /**
- * Demo staff must not break the demo for the next visitor (plan 9.5): in
- * demo mode they cannot delete or deactivate configuration, change clinic
- * settings or ban accounts. Everything else is reset by the reset endpoint.
+ * Demo staff must not escape the demo (plan 9.5): in demo mode they cannot
+ * change roles or reset two-factor, otherwise a visitor could make their own
+ * account an admin. Configuration changes and bans of other accounts stay
+ * open; the reset endpoint restores the data (ADR-019).
  */
 export function assertNotDemoRestricted(userId: string) {
   if (isDemoMode() && isDemoUser(userId)) {

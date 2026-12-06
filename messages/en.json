@@ -20,7 +20,8 @@
     "notFoundDescription": "This page does not exist or you do not have access to it.",
     "backToAccount": "Back to account",
     "backHome": "Back to the home page",
-    "backToStaff": "Back to the calendar"
+    "backToStaff": "Back to the calendar",
+    "backToAdmin": "Back to the admin panel"
   },
   "nav": {
     "mainNav": "Main navigation",
@@ -41,7 +42,15 @@
     "profile": "Profile",
     "staffNav": "Reception sections",
     "calendar": "Calendar",
-    "clients": "Clients"
+    "clients": "Clients",
+    "adminNav": "Admin panel sections",
+    "adminOverview": "Overview",
+    "adminDoctors": "Doctors",
+    "adminRooms": "Rooms",
+    "adminVisitTypes": "Services",
+    "adminSchedule": "Schedule",
+    "adminUsers": "Users",
+    "adminSettings": "Settings"
   },
   "landing": {
     "title": "Book a veterinary visit",
@@ -304,7 +313,19 @@
     "showOlder": "Show older visits ({count})"
   },
   "staff": {},
-  "admin": {},
+  "admin": {
+    "title": "Admin panel",
+    "intro": "Clinic configuration: doctors, rooms, services, schedule, accounts and settings.",
+    "toCalendar": "Reception calendar",
+    "sections": {
+      "adminDoctors": "Doctors, their specializations and whether they take bookings.",
+      "adminRooms": "Procedure and consultation rooms and the X-ray room.",
+      "adminVisitTypes": "Kinds of visits: duration, buffer, room, specialization and price.",
+      "adminSchedule": "Doctors' working hours, time off and room blocks.",
+      "adminUsers": "User accounts, roles and bans.",
+      "adminSettings": "Clinic name and online booking rules."
+    }
+  },
   "errors": {
     "INVALID_EMAIL_OR_PASSWORD": "Invalid e-mail or password.",
     "EMAIL_NOT_VERIFIED": "Confirm your e-mail address first. Check your inbox or resend the message.",

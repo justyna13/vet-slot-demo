@@ -20,7 +20,8 @@
     "notFoundDescription": "Ta strona nie istnieje albo nie masz do niej dostępu.",
     "backToAccount": "Wróć do konta",
     "backHome": "Wróć na stronę główną",
-    "backToStaff": "Wróć do kalendarza"
+    "backToStaff": "Wróć do kalendarza",
+    "backToAdmin": "Wróć do panelu administratora"
   },
   "nav": {
     "mainNav": "Nawigacja główna",
@@ -41,7 +42,15 @@
     "profile": "Profil",
     "staffNav": "Sekcje panelu recepcji",
     "calendar": "Kalendarz",
-    "clients": "Klienci"
+    "clients": "Klienci",
+    "adminNav": "Sekcje panelu administratora",
+    "adminOverview": "Przegląd",
+    "adminDoctors": "Lekarze",
+    "adminRooms": "Gabinety",
+    "adminVisitTypes": "Usługi",
+    "adminSchedule": "Grafik",
+    "adminUsers": "Użytkownicy",
+    "adminSettings": "Ustawienia"
   },
   "landing": {
     "title": "Umów wizytę u weterynarza",
@@ -304,7 +313,19 @@
     "showOlder": "Pokaż starsze wizyty ({count})"
   },
   "staff": {},
-  "admin": {},
+  "admin": {
+    "title": "Panel administratora",
+    "intro": "Konfiguracja przychodni: lekarze, gabinety, usługi, grafik, konta i ustawienia.",
+    "toCalendar": "Kalendarz recepcji",
+    "sections": {
+      "adminDoctors": "Lekarze, ich specjalizacje i dostępność do zapisów.",
+      "adminRooms": "Gabinety zabiegowe, konsultacyjne i pracownia RTG.",
+      "adminVisitTypes": "Rodzaje wizyt: czas trwania, przerwa, gabinet, specjalizacja i cena.",
+      "adminSchedule": "Godziny pracy lekarzy, urlopy i blokady gabinetów.",
+      "adminUsers": "Konta użytkowników, role i blokady.",
+      "adminSettings": "Nazwa przychodni i zasady zapisów online."
+    }
+  },
   "errors": {
     "INVALID_EMAIL_OR_PASSWORD": "Nieprawidłowy adres e-mail lub hasło.",
     "EMAIL_NOT_VERIFIED": "Najpierw potwierdź adres e-mail. Sprawdź skrzynkę lub wyślij wiadomość ponownie.",

@@ -25,7 +25,6 @@ vi.mock("../../server/demo/reset", () => ({
 
 import * as catalog from "../../server/admin/catalog";
 import * as schedule from "../../server/admin/schedule";
-import { updateSettings } from "../../server/admin/settings";
 import { buildOpenApiDocument } from "../../server/api/openapi";
 import { allEndpoints } from "../../server/api/registry";
 import {
@@ -34,7 +33,6 @@ import {
 } from "../../server/api/endpoints/internal";
 import { DEMO_USERS } from "../../server/auth/demo";
 import type { AuthSession } from "../../server/auth/session";
-import { prisma } from "../../server/db/prisma";
 import { banUser } from "../../server/users/manage";
 import { resetStaffTwoFactor, setUserRole } from "../../server/users/roles";
 import { call } from "./api-client";
@@ -129,27 +127,9 @@ describe("demo staff limits", () => {
     session: { createdAt: new Date(), twoFactorVerified: true },
   } as unknown as AuthSession;
 
-  it("blocks deleting, deactivating, settings and bans in demo mode", async () => {
+  it("blocks role changes and two-factor resets in demo mode", async () => {
     vi.stubEnv("DEMO_MODE", "true");
     const restricted: (() => Promise<unknown>)[] = [
-      () => catalog.deleteDoctor("seed-doctor-1", demoAdmin),
-      () => catalog.deleteRoom("seed-room-1", demoAdmin),
-      () => catalog.deleteVisitType("seed-visit-general", demoAdmin),
-      () =>
-        catalog.deleteSpecialization("seed-specialization-general", demoAdmin),
-      () => schedule.deleteWorkingHours("any", demoAdmin),
-      () => schedule.deleteTimeOff("any", demoAdmin),
-      () => schedule.deleteRoomBlock("any", demoAdmin),
-      () => catalog.updateDoctor("seed-doctor-1", { active: false }, demoAdmin),
-      () => catalog.updateRoom("seed-room-1", { active: false }, demoAdmin),
-      () =>
-        catalog.updateVisitType(
-          "seed-visit-general",
-          { active: false },
-          demoAdmin,
-        ),
-      () => updateSettings({ minNoticeMin: 0 }, demoAdmin),
-      () => banUser(demoSession, "seed-user-client-2", { reason: "x" }),
       () => setUserRole(demoSession, "seed-user-client-2", "admin"),
       () => resetStaffTwoFactor(demoSession, "seed-user-client-2"),
     ];
@@ -160,21 +140,30 @@ describe("demo staff limits", () => {
         details: { reason: "DEMO_RESTRICTED" },
       });
     }
-    // Harmless edits stay possible (this one fails later, on the missing id).
+  });
+
+  it("lets demo admins change configuration and ban other accounts", async () => {
+    vi.stubEnv("DEMO_MODE", "true");
+    // Each call gets past the demo check and fails later, on the missing id.
+    const allowed: (() => Promise<unknown>)[] = [
+      () => catalog.deleteRoom("missing", demoAdmin),
+      () => catalog.updateDoctor("missing", { active: false }, demoAdmin),
+      () => schedule.deleteTimeOff("missing", demoAdmin),
+      () => banUser(demoSession, "missing", { reason: "x" }),
+    ];
+    for (const attempt of allowed) {
+      expect(await errorOf(Promise.resolve().then(attempt))).toMatchObject({
+        status: 404,
+      });
+    }
+    // Demo accounts themselves stay out of reach.
     expect(
       await errorOf(
         Promise.resolve().then(() =>
-          catalog.updateRoom("missing", { active: true }, demoAdmin),
+          banUser(demoSession, DEMO_USERS.client.id, { reason: "x" }),
         ),
       ),
-    ).toMatchObject({ status: 404 });
-    expect(
-      (
-        await prisma.doctor.findUniqueOrThrow({
-          where: { id: "seed-doctor-1" },
-        })
-      ).active,
-    ).toBe(true);
+    ).toMatchObject({ status: 403, code: "FORBIDDEN" });
   });
 
   it("does not apply outside demo mode", async () => {

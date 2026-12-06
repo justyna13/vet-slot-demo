@@ -3,7 +3,12 @@ import { cache } from "react";
 
 import { redirect } from "@/i18n/navigation";
 import type { Actor } from "@/server/auth/actor";
-import { AuthorizationError, requireStaff } from "@/server/auth/guards";
+import {
+  AuthorizationError,
+  requireAdmin,
+  requireStaff,
+} from "@/server/auth/guards";
+import { isDemoMode, isDemoUser } from "@/server/auth/demo";
 import { resolveActor } from "@/server/auth/resolve-actor";
 import type { AuthSession } from "@/server/auth/session";
 
@@ -70,35 +75,82 @@ export const requireClientActor = cache(
   },
 );
 
+type StaffGuard = (session: AuthSession) => AuthSession;
+
 /**
- * The reception area guard (reception and admins). No session: to the login
- * page. Clients: to their own area. Staff without a second factor in this
- * session: to two-factor enrollment, or to verification when it is already
- * enabled. Some staff services take no actor (calendar, client search), so
- * on pages this guard is their authorization.
+ * Shared by the staff and admin guards: no session goes to the login page,
+ * clients to their own area, and staff without a second factor in this
+ * session to two-factor enrollment, or to verification when it is enabled.
+ */
+async function requireStaffSession(
+  guard: StaffGuard,
+  next: string | undefined,
+  otherwise: () => Promise<never>,
+): Promise<{ actor: Actor; session: AuthSession }> {
+  const session = await getRequestSession();
+  if (!session) return redirectTo("/login", next);
+  if (session.user.role === "client") return redirectTo("/account");
+
+  try {
+    requireStaff(session);
+  } catch (error) {
+    if (
+      error instanceof AuthorizationError &&
+      error.code === "TWO_FACTOR_REQUIRED"
+    ) {
+      return redirectTo(
+        session.user.twoFactorEnabled ? "/two-factor" : "/two-factor/enroll",
+      );
+    }
+    if (error instanceof AuthorizationError) return redirectTo("/login");
+    throw error;
+  }
+
+  try {
+    guard(session);
+  } catch (error) {
+    if (error instanceof AuthorizationError) return otherwise();
+    throw error;
+  }
+
+  try {
+    return { actor: await resolveActor(session), session };
+  } catch (error) {
+    if (error instanceof AuthorizationError) return redirectTo("/login");
+    throw error;
+  }
+}
+
+/**
+ * The reception area guard (reception and admins). Some staff services take
+ * no actor (calendar, client search), so on pages this guard is their
+ * authorization.
  *
  * @param next path of the current page, e.g. `/staff/clients`
  */
 export const requireStaffActor = cache(
-  async (next?: string): Promise<{ actor: Actor; session: AuthSession }> => {
-    const session = await getRequestSession();
-    if (!session) return redirectTo("/login", next);
-    if (session.user.role === "client") return redirectTo("/account");
+  (next?: string): Promise<{ actor: Actor; session: AuthSession }> =>
+    requireStaffSession(requireStaff, next, () => redirectTo("/login")),
+);
 
-    try {
-      requireStaff(session);
-      return { actor: await resolveActor(session), session };
-    } catch (error) {
-      if (
-        error instanceof AuthorizationError &&
-        error.code === "TWO_FACTOR_REQUIRED"
-      ) {
-        return redirectTo(
-          session.user.twoFactorEnabled ? "/two-factor" : "/two-factor/enroll",
-        );
-      }
-      if (error instanceof AuthorizationError) return redirectTo("/login");
-      throw error;
-    }
+/**
+ * The admin area guard. Reception is sent to its own area. The admin list
+ * services take no actor, so on pages this guard is their authorization.
+ * `demo` is true for the demo admin in demo mode, whose role changes are
+ * refused by the server (ADR-019), so pages can disable those controls.
+ *
+ * @param next path of the current page, e.g. `/admin/doctors`
+ */
+export const requireAdminActor = cache(
+  async (
+    next?: string,
+  ): Promise<{ actor: Actor; session: AuthSession; demo: boolean }> => {
+    const result = await requireStaffSession(requireAdmin, next, () =>
+      redirectTo(STAFF_HOME),
+    );
+    return {
+      ...result,
+      demo: isDemoMode() && isDemoUser(result.session.user.id),
+    };
   },
 );

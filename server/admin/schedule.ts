@@ -7,7 +7,6 @@
 import { z } from "zod";
 
 import { AppointmentStatus } from "../../generated/prisma/enums";
-import { assertNotDemoRestricted } from "../auth/demo";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
 import {
@@ -198,7 +197,6 @@ export function deleteWorkingHours(
   workingHoursId: string,
   context: AdminContext,
 ) {
-  assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "working_hours.deleted", entity: "working_hours" },
@@ -383,7 +381,6 @@ export function updateTimeOff(
 }
 
 export function deleteTimeOff(timeOffId: string, context: AdminContext) {
-  assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "time_off.deleted", entity: "doctor_time_off" },
@@ -503,7 +500,6 @@ export function updateRoomBlock(
 }
 
 export function deleteRoomBlock(roomBlockId: string, context: AdminContext) {
-  assertNotDemoRestricted(context.actor.userId);
   return auditedWrite(
     context,
     { action: "room_block.deleted", entity: "room_blocks" },

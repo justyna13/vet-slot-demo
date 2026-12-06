@@ -24,6 +24,11 @@ const staffMainNav: readonly NavItem[] = [
   { href: "/staff", label: "staffPanel" },
 ];
 
+const adminMainNav: readonly NavItem[] = [
+  ...staffMainNav,
+  { href: "/admin", label: "adminPanel" },
+];
+
 /**
  * The navigation depends on the role, so the header waits for the session
  * instead of streaming it in: a placeholder would show the wrong menu for
@@ -31,7 +36,8 @@ const staffMainNav: readonly NavItem[] = [
  */
 async function navItems() {
   const user = await getCurrentUser();
-  return user && user.role !== "client" ? staffMainNav : mainNav;
+  if (user?.role === "admin") return adminMainNav;
+  return user?.role === "reception" ? staffMainNav : mainNav;
 }
 
 /** Sign-in links or the user menu; reads the session, so it streams in. */
