@@ -6,7 +6,7 @@
 import { z } from "zod";
 
 import type { Prisma } from "../../generated/prisma/client";
-import { RoomType } from "../../generated/prisma/enums";
+import { catalogFields } from "../../lib/schemas/admin";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
 import {
@@ -32,7 +32,7 @@ function inUse(what: string, appointments: number) {
 // ---------------------------------------------------------------- doctors
 
 const doctorFields = {
-  displayName: z.string().trim().min(1).max(100),
+  displayName: catalogFields.doctorName,
   active: z.boolean(),
   /** Replaces the doctor's specializations. */
   specializationIds: z.array(id).max(20),
@@ -200,8 +200,8 @@ export function deleteDoctor(doctorId: string, context: AdminContext) {
 // ------------------------------------------------------------------ rooms
 
 const roomFields = {
-  name: z.string().trim().min(1).max(60),
-  type: z.enum(RoomType),
+  name: catalogFields.roomName,
+  type: catalogFields.roomType,
   active: z.boolean(),
 };
 export const createRoomSchema = z
@@ -293,11 +293,11 @@ export function deleteRoom(roomId: string, context: AdminContext) {
 const visitTypeFields = {
   /** Display names come from i18n keys `visitTypes.<code>.*`. */
   code,
-  durationMin: z.number().int().min(5).max(480),
-  bufferMin: z.number().int().min(0).max(120),
-  roomType: z.enum(RoomType),
+  durationMin: catalogFields.durationMin,
+  bufferMin: catalogFields.bufferMin,
+  roomType: catalogFields.roomType,
   requiredSpecializationId: id.nullable(),
-  priceCents: z.number().int().min(0).max(10_000_000),
+  priceCents: catalogFields.priceCents,
   active: z.boolean(),
 };
 export const createVisitTypeSchema = z

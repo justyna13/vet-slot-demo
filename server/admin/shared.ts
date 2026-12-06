@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import type { Prisma } from "../../generated/prisma/client";
+import { catalogCode } from "../../lib/schemas/admin";
 import { writeAudit } from "../audit";
 import type { Actor } from "../auth/actor";
 import { prisma } from "../db/prisma";
@@ -17,9 +18,7 @@ export type AdminContext = { actor: Actor; meta?: RequestMeta };
 
 export const id = z.string().min(1).max(64);
 /** Stable identifiers such as visit type and specialization codes. */
-export const code = z
-  .string()
-  .regex(/^[a-z][a-z0-9_]{1,39}$/, "Expected lower_snake_case (2-40 chars)");
+export const code = catalogCode;
 /** ISO 8601 instant; a Date passes too, so parsing twice is harmless. */
 export const instant = z
   .union([z.iso.datetime({ offset: true }), z.date()])
