@@ -136,3 +136,21 @@
   - No UI for resetting another staff member's two-factor (the endpoint exists) or for specialization CRUD; specializations are chosen from the seeded list.
   - A visit type added in the admin shows its code until a name is added to `messages/*.json` (names are i18n keys by design).
   - "Changing working hours affects availability immediately" holds because availability is computed per request; it was not covered by a new automated test.
+
+## Stage 8 — Notifications
+
+- Status: done.
+- Done:
+  - One e-mail layout (`server/email/layout.ts`): HTML with inline styles and a plain-text twin, every value escaped, texts from `emails.*`. Visit e-mails (confirmation, day-before reminder, reschedule, cancellation) and the vaccination reminder carry only the clinic name, date and time (plan 7.7) and link to the visit list or to booking. A staff-created client whose e-mail is not verified gets an "activate your account" note with the forgot-password link instead of the account link (FR-N1). Password reset and e-mail verification use the same layout.
+  - Delivery (ADR-020): endpoints that queue an immediate e-mail send due outbox rows with Next.js `after()` once the response is out; the cron endpoint remains the guarantee and retries up to 3 times. `.github/workflows/reminders-cron.yml` calls it every 15 minutes in production (needs `APP_URL` and `CRON_SECRET`; skipped without `APP_URL`). The endpoint also accepts `GET` for Vercel Cron on a paid plan. `pnpm cron:dev` calls it every minute locally; `pnpm db:studio` shows the queue.
+  - README section "E-mail notifications"; ADR-020 records D-2 (scheduler chosen by the user: GitHub Actions; e-mail provider chosen at deployment, the code is SMTP-only).
+- Verification:
+  - Lint, formatting, typecheck, i18n check, unit tests (199) and integration tests (112) pass; production build passes.
+  - Idempotency ("cron twice sends once", overlapping runs) is covered by the existing integration tests in `tests/integration/reminders.test.ts`. Reminder times across DST: the spring change is covered by unit tests; the user decided an autumn case is not needed.
+  - The e-mails in Mailpit and the immediate delivery after booking were left for the user to check by hand (no screenshot scripts). The `after()` path is off in tests, so no automated test exercises it.
+  - As in Stage 7, integration tests ran against the migrated test database without a reset (the classifier blocks the reset), and Playwright was not run.
+- Next: Stage 9 — hardening and quality. Carry over the README items from Stage 4.
+- Known issues:
+  - The e-mail provider for production is not chosen yet (stage 10).
+  - GitHub may start scheduled runs late and disables them after 60 days without repository activity; the README says so.
+  - E-mails are rendered in the default locale (`NEXT_PUBLIC_DEFAULT_LOCALE`); there is no per-user language yet.
