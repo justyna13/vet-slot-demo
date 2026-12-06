@@ -25,6 +25,7 @@ import {
   loadClinicSettings,
 } from "../availability/load";
 import { prisma } from "../db/prisma";
+import { transactionWithRetry } from "../db/transaction";
 import { ApiError } from "../http/errors";
 import { enqueueBookingReminders } from "../reminders/schedule";
 import { localDateOf, localDayBounds } from "../time/clinic-time";
@@ -66,7 +67,7 @@ export async function createUrgentAppointment(
   const now = options.now ?? new Date();
   const pet = await loadBookablePet(prisma, input.petId, actor);
 
-  const appointment = await prisma.$transaction(async (tx) => {
+  const appointment = await transactionWithRetry(async (tx) => {
     const settings = await loadClinicSettings(tx);
     const zone = settings.timezone;
     const startsAt = input.startsAt.getTime();

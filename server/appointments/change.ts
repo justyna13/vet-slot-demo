@@ -13,7 +13,7 @@ import {
   loadAvailabilityContext,
   loadClinicSettings,
 } from "../availability/load";
-import { prisma } from "../db/prisma";
+import { transactionWithRetry } from "../db/transaction";
 import { ApiError } from "../http/errors";
 import {
   enqueueCancellationReminders,
@@ -93,7 +93,7 @@ export async function cancelAppointment(
     );
   }
 
-  const updated = await prisma.$transaction(async (tx) => {
+  const updated = await transactionWithRetry(async (tx) => {
     const settings = await loadClinicSettings(tx);
     const current = await loadForChange(tx, id, actor);
     assertTransition(current.status, "cancelled", {
@@ -159,7 +159,7 @@ export async function rescheduleAppointment(
   const now = options.now ?? new Date();
   if (input.roomId && !isStaff(actor)) throw new ApiError(403, "FORBIDDEN");
 
-  const updated = await prisma.$transaction(async (tx) => {
+  const updated = await transactionWithRetry(async (tx) => {
     const settings = await loadClinicSettings(tx);
     const current = await loadForChange(tx, id, actor);
     if (current.status !== AppointmentStatus.confirmed) {
@@ -261,7 +261,7 @@ export async function changeAppointmentStatus(
   const input = changeStatusSchema.parse(rawInput);
   const now = options.now ?? new Date();
 
-  const updated = await prisma.$transaction(async (tx) => {
+  const updated = await transactionWithRetry(async (tx) => {
     const current = await loadForChange(tx, id, actor);
     assertTransition(current.status, input.status, {
       actor,
@@ -303,7 +303,7 @@ export async function updateStaffNote(
   if (!isStaff(actor)) throw new ApiError(403, "FORBIDDEN");
   const input = updateStaffNoteSchema.parse(rawInput);
 
-  const updated = await prisma.$transaction(async (tx) => {
+  const updated = await transactionWithRetry(async (tx) => {
     const current = await loadForChange(tx, id, actor);
     assertVersion(input.version, current.version);
     const changed = await updateWithVersion(tx, id, current.version, {

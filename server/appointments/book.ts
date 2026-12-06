@@ -12,6 +12,7 @@ import {
   loadClinicSettings,
 } from "../availability/load";
 import { prisma } from "../db/prisma";
+import { transactionWithRetry } from "../db/transaction";
 import { enqueueBookingReminders } from "../reminders/schedule";
 import { localDateOf } from "../time/clinic-time";
 import {
@@ -100,7 +101,7 @@ export async function bookAppointment(
     });
   }
 
-  const appointment = await prisma.$transaction(async (tx) => {
+  const appointment = await transactionWithRetry(async (tx) => {
     const settings = await loadClinicSettings(tx);
     if (!isStaff(actor)) {
       await assertClientBookingLimit(
