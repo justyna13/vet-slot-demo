@@ -17,6 +17,8 @@ import { useApiErrorMessage } from "@/lib/i18n-errors";
 import { cn } from "@/lib/utils";
 import { slotSchema } from "@/server/api/schemas";
 
+import { firstFreeDayAfter } from "./first-free-day";
+
 export type Slot = z.infer<typeof slotSchema>;
 
 export type AvailabilityQuery = {
@@ -125,8 +127,10 @@ export function SlotPicker({
     userPicked.current = true;
     onDateChange(next);
   };
-  const firstFreeDay = days.find(
-    (day, index) => day > date && (dayQueries[index].data?.length ?? 0) > 0,
+  const firstFreeDay = firstFreeDayAfter(
+    date,
+    days,
+    dayQueries.map((dayQuery) => dayQuery.data?.length),
   );
   const selectedEmpty = slots.data?.length === 0;
   useEffect(() => {
