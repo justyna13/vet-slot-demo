@@ -21,6 +21,6 @@ test("a visitor registers, confirms the e-mail from Mailpit and is signed in", a
   await expect(shell.userMenuButton).toBeVisible();
   await page.goto("/account");
   await expect(
-    shell.main.getByRole("heading", { name: "Dzień dobry, Ewa Testowa" }),
+    shell.main.getByRole("heading", { name: "Dzień dobry, Ewa" }),
   ).toBeVisible();
 });

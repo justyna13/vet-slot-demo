@@ -1,25 +1,13 @@
 /** The signed-in client's own profile (`GET /me`, `PATCH /me`). */
-import { z } from "zod";
+import type { z } from "zod";
 
+import { updateProfileSchema } from "../../lib/schemas/profile";
 import { writeAudit } from "../audit";
 import type { Actor } from "../auth/actor";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
 
-const name = z.string().trim().min(1).max(100);
-
-export const updateProfileSchema = z
-  .object({
-    firstName: name,
-    lastName: name,
-    phone: z
-      .string()
-      .trim()
-      .regex(/^\+?[0-9 ()-]{6,20}$/),
-    marketingConsent: z.boolean(),
-  })
-  .partial()
-  .strict();
+export { updateProfileSchema } from "../../lib/schemas/profile";
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>;
 
 function requireClient(actor: Actor): string {

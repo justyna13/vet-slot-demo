@@ -3,42 +3,16 @@
  * and the client's own `POST /pets`). Clients may only add pets to their own
  * profile; staff to any active (not anonymised) client.
  */
-import { z } from "zod";
+import type { z } from "zod";
 
 import { PetSex, PetSpecies } from "../../generated/prisma/enums";
 import { writeAudit } from "../audit";
 import { isStaff, type Actor } from "../auth/actor";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
-import { parseLocalDate } from "../time/clinic-time";
+import { createPetSchema } from "../../lib/schemas/pet";
 
-/** Empty text becomes null; idempotent, so a parsed input parses again. */
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .nullish()
-    .transform((value) => value || null);
-
-export const birthDateSchema = z.string().refine((value) => {
-  try {
-    parseLocalDate(value);
-    return true;
-  } catch {
-    return false;
-  }
-}, "Invalid date");
-
-export const createPetSchema = z.object({
-  name: z.string().trim().min(1).max(100),
-  species: z.enum(PetSpecies),
-  breed: optionalText(100),
-  sex: z.enum(PetSex).default(PetSex.unknown),
-  /** Calendar date `YYYY-MM-DD`; not in the future. */
-  birthDate: birthDateSchema.optional(),
-  notes: optionalText(1000),
-});
+export { birthDateSchema, createPetSchema } from "../../lib/schemas/pet";
 export type CreatePetInput = z.input<typeof createPetSchema>;
 
 export type PetDto = {

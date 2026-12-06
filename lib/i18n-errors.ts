@@ -49,6 +49,10 @@ export function validationMessage(
       return Number.isFinite(max)
         ? tValidation("tooBig", { max })
         : tValidation("invalid");
+    case "invalid_value":
+      return issue.input === "" || issue.input === undefined
+        ? tValidation("required")
+        : tValidation("invalid");
     case "invalid_format":
       return issue.format === "email"
         ? tValidation("email")

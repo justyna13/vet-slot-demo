@@ -46,14 +46,13 @@ test.describe("client area guard", () => {
     await page.goto("/book");
     await expect(page).toHaveURL(/\/login\?next=%2Fbook$/);
 
-    // `/account/pets` arrives in step 3; `/account` proves `next` is honoured.
     await loginPage.goto("/account");
     await loginPage.form
       .getByRole("button", { name: "Wejdź jako klient" })
       .click();
     await expect(page).toHaveURL(/\/account$/);
     await expect(
-      page.getByRole("heading", { name: "Dzień dobry, Anna Kowalska" }),
+      page.getByRole("heading", { name: "Dzień dobry, Anna" }),
     ).toBeVisible();
   });
 
@@ -68,7 +67,7 @@ test.describe("client area guard", () => {
     await expect(
       shell.main.getByRole("heading", {
         level: 1,
-        name: "Dzień dobry, Anna Kowalska",
+        name: "Dzień dobry, Anna",
       }),
     ).toBeVisible();
     await expect(
@@ -84,7 +83,7 @@ test.describe("client area guard", () => {
   });
 });
 
-test("unknown and not yet built pages show the Polish 404 in the shell", async ({
+test("unknown pages show the Polish 404 in the shell", async ({
   page,
   shell,
   loginPage,
@@ -98,7 +97,7 @@ test("unknown and not yet built pages show the Polish 404 in the shell", async (
   await expectAccessible();
 
   await loginPage.signInAsDemoClient();
-  await page.goto("/account/pets");
+  await page.goto("/account/nie-ma-takiej-strony");
   await expect(
     shell.main.getByRole("heading", { level: 1, name: "Nie znaleziono" }),
   ).toBeVisible();

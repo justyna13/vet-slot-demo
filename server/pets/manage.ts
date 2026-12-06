@@ -3,30 +3,17 @@
  * pets (others are reported as missing); staff reach every pet of an
  * active client and their reads are audited (`pet.read`).
  */
-import { z } from "zod";
+import type { z } from "zod";
 
-import {
-  AppointmentStatus,
-  PetSex,
-  PetSpecies,
-} from "../../generated/prisma/enums";
+import { AppointmentStatus } from "../../generated/prisma/enums";
 import { writeAudit } from "../audit";
 import { isStaff, type Actor } from "../auth/actor";
 import { prisma } from "../db/prisma";
 import { ApiError } from "../http/errors";
-import { birthDateSchema, toPetDto, type PetDto } from "./create";
+import { updatePetSchema } from "../../lib/schemas/pet";
+import { toPetDto, type PetDto } from "./create";
 
-export const updatePetSchema = z
-  .object({
-    name: z.string().trim().min(1).max(100),
-    species: z.enum(PetSpecies),
-    breed: z.string().trim().max(100).nullable(),
-    sex: z.enum(PetSex),
-    birthDate: birthDateSchema.nullable(),
-    notes: z.string().trim().max(1000).nullable(),
-  })
-  .partial()
-  .strict();
+export { updatePetSchema } from "../../lib/schemas/pet";
 export type UpdatePetInput = z.input<typeof updatePetSchema>;
 
 const notFound = () => new ApiError(404, "NOT_FOUND", "Pet not found.");

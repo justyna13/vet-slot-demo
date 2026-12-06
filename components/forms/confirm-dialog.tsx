@@ -1,0 +1,84 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState, type ReactNode } from "react";
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+
+type ConfirmDialogProps = {
+  trigger: ReactNode;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  /** Resolves to an error message to show, or nothing to close the dialog. */
+  onConfirm: () => Promise<string | void>;
+};
+
+/**
+ * Confirmation for irreversible actions. The confirm button stays in the
+ * dialog until the request finishes, and a failure is shown inside it.
+ */
+export function ConfirmDialog({
+  trigger,
+  title,
+  description,
+  confirmLabel,
+  onConfirm,
+}: ConfirmDialogProps) {
+  const t = useTranslations("account");
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  const confirm = async () => {
+    setPending(true);
+    setError("");
+    const message = await onConfirm();
+    setPending(false);
+    if (message) setError(message);
+    else setOpen(false);
+  };
+
+  return (
+    <AlertDialog
+      onOpenChange={(next) => {
+        if (!pending) {
+          setOpen(next);
+          setError("");
+        }
+      }}
+      open={open}
+    >
+      <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && (
+          <p className="text-destructive text-sm font-medium" role="alert">
+            {error}
+          </p>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>
+            {t("cancel")}
+          </AlertDialogCancel>
+          <Button disabled={pending} onClick={confirm} variant="destructive">
+            {confirmLabel}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
