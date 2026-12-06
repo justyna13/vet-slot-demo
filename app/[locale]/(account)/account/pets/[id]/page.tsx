@@ -3,7 +3,7 @@ import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
-import { AppointmentRow } from "@/components/account/appointment-row";
+import { AppointmentList } from "@/components/account/appointment-list";
 import { DeletePetButton } from "@/components/account/delete-pet-button";
 import { PetFormDialog } from "@/components/account/pet-form-dialog";
 import { PetSummary } from "@/components/account/pet-summary";
@@ -32,22 +32,6 @@ async function loadHistory(
 
 /** Past visits shown before "show older". */
 const RECENT_PAST = 10;
-
-type Visit = Parameters<typeof AppointmentRow>[0]["appointment"] & {
-  id: string;
-};
-
-function VisitList({ visits }: { visits: Visit[] }) {
-  return (
-    <ul className="divide-y border-y">
-      {visits.map((visit) => (
-        <li key={visit.id}>
-          <AppointmentRow appointment={visit} />
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** Calendar dates (`YYYY-MM-DD`) are formatted as dates, not instants. */
 function dateOnly(value: string) {
@@ -127,7 +111,7 @@ export default async function PetPage({ params }: PetPageProps) {
           <h2 className="text-xl font-semibold" id="upcoming-title">
             {t("upcomingVisitsTitle")}
           </h2>
-          <VisitList visits={upcoming} />
+          <AppointmentList visits={upcoming} />
         </section>
       )}
 
@@ -204,13 +188,13 @@ export default async function PetPage({ params }: PetPageProps) {
         </h2>
         {past.length > 0 ? (
           <>
-            <VisitList visits={past.slice(0, RECENT_PAST)} />
+            <AppointmentList visits={past.slice(0, RECENT_PAST)} />
             {past.length > RECENT_PAST && (
               <details className="group">
                 <summary className="text-primary focus-visible:ring-ring cursor-pointer rounded-sm py-2 font-medium outline-none group-open:hidden focus-visible:ring-2">
                   {t("showOlder", { count: past.length - RECENT_PAST })}
                 </summary>
-                <VisitList visits={past.slice(RECENT_PAST)} />
+                <AppointmentList visits={past.slice(RECENT_PAST)} />
               </details>
             )}
           </>

@@ -201,7 +201,7 @@ export const listMyAppointments = endpoint({
   ...client,
   method: "GET",
   path: "/appointments/mine",
-  summary: "Own visits, newest first",
+  summary: "Own visits: upcoming (nearest first) or history (newest first)",
   tag: "Client",
   query: listMineQuerySchema,
   rateLimit: read,

@@ -2,7 +2,7 @@ import { CalendarPlus, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
-import { AppointmentRow } from "@/components/account/appointment-row";
+import { AppointmentList } from "@/components/account/appointment-list";
 import { PetFormDialog } from "@/components/account/pet-form-dialog";
 import { PetList } from "@/components/account/pet-list";
 import { PageHeader } from "@/components/layout/page-header";
@@ -31,19 +31,12 @@ export default async function AccountPage() {
     listOwnPets(actor).then((rows) => z.array(petSchema).parse(rows)),
     listClientAppointments(
       actor,
-      listMineQuerySchema.parse({
-        status: "confirmed",
-        from: now.toISOString(),
-        pageSize: 100,
-      }),
+      listMineQuerySchema.parse({ scope: "upcoming", pageSize: 3 }),
     ),
   ]);
-  // The list is newest first; the dashboard shows the nearest visits.
   const nextVisits = z
     .array(clientAppointmentDetailsSchema)
-    .parse(upcoming.items)
-    .reverse()
-    .slice(0, 3);
+    .parse(upcoming.items);
 
   return (
     <div className="space-y-10">
@@ -102,13 +95,7 @@ export default async function AccountPage() {
           </Link>
         </div>
         {nextVisits.length > 0 ? (
-          <ul className="divide-y border-y">
-            {nextVisits.map((visit) => (
-              <li key={visit.id}>
-                <AppointmentRow appointment={visit} />
-              </li>
-            ))}
-          </ul>
+          <AppointmentList visits={nextVisits} />
         ) : (
           <p className="text-muted-foreground border-y py-4">
             {t("upcomingEmpty")}

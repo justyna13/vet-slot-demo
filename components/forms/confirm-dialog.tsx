@@ -20,8 +20,12 @@ type ConfirmDialogProps = {
   title: string;
   description: string;
   confirmLabel: string;
+  /** Label of the button that closes the dialog; defaults to "Anuluj". */
+  dismissLabel?: string;
   /** Resolves to an error message to show, or nothing to close the dialog. */
   onConfirm: () => Promise<string | void>;
+  /** Extra content between the description and the buttons, e.g. a field. */
+  children?: ReactNode;
 };
 
 /**
@@ -33,7 +37,9 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  dismissLabel,
   onConfirm,
+  children,
 }: ConfirmDialogProps) {
   const t = useTranslations("account");
   const [open, setOpen] = useState(false);
@@ -65,6 +71,7 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         {error && (
           <p className="text-destructive text-sm font-medium" role="alert">
             {error}
@@ -72,7 +79,7 @@ export function ConfirmDialog({
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>
-            {t("cancel")}
+            {dismissLabel ?? t("cancel")}
           </AlertDialogCancel>
           <Button disabled={pending} onClick={confirm} variant="destructive">
             {confirmLabel}

@@ -14,6 +14,12 @@ export const pageSchema = {
 };
 
 export const listMineQuerySchema = z.object({
+  /**
+   * `upcoming`: confirmed visits that have not started, nearest first.
+   * `history`: every other visit (past or cancelled), newest first.
+   * Without it all visits are returned, newest first.
+   */
+  scope: z.enum(["upcoming", "history"]).optional(),
   status: z.enum(AppointmentStatus).optional(),
   /** ISO instant; visits starting at or after it. */
   from: z.iso.datetime({ offset: true }).optional(),
@@ -53,7 +59,20 @@ export async function listClientAppointments(
   actor: Actor,
   query: ListMineQuery,
 ): Promise<{ items: AppointmentDetailsDto[]; total: number }> {
+  const now = new Date();
+  const scope: Prisma.AppointmentWhereInput =
+    query.scope === "upcoming"
+      ? { status: AppointmentStatus.confirmed, startsAt: { gte: now } }
+      : query.scope === "history"
+        ? {
+            OR: [
+              { startsAt: { lt: now } },
+              { status: { not: AppointmentStatus.confirmed } },
+            ],
+          }
+        : {};
   const where: Prisma.AppointmentWhereInput = {
+    AND: [scope],
     clientId: actor.clientId ?? "",
     ...(query.status ? { status: query.status } : {}),
     ...(query.from || query.to
@@ -69,7 +88,7 @@ export async function listClientAppointments(
     prisma.appointment.findMany({
       where,
       include,
-      orderBy: { startsAt: "desc" },
+      orderBy: { startsAt: query.scope === "upcoming" ? "asc" : "desc" },
       skip: (query.page - 1) * query.pageSize,
       take: query.pageSize,
     }),
