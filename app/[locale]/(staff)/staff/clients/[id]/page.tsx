@@ -1,4 +1,4 @@
-import { ArrowLeft, Plus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarPlus, Plus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -8,7 +8,7 @@ import { PetList } from "@/components/account/pet-list";
 import { PageHeader } from "@/components/layout/page-header";
 import { clientDisplayName } from "@/components/staff/client-list";
 import { NotActivatedBadge } from "@/components/staff/not-activated-badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { requireStaffActor } from "@/lib/page-auth";
 import { getClientCard } from "@/server/clients";
@@ -61,15 +61,37 @@ export default async function ClientCardPage({ params }: ClientCardPageProps) {
         </Link>
         <PageHeader
           actions={
-            <PetFormDialog
-              staffClientId={client.id}
-              trigger={
-                <Button>
-                  <Plus aria-hidden className="size-4" />
-                  {tAccount("addPet")}
-                </Button>
-              }
-            />
+            <>
+              {client.pets.length > 0 && (
+                <>
+                  <Link
+                    className={buttonVariants()}
+                    href={`/staff/clients/${client.id}/book`}
+                  >
+                    <CalendarPlus aria-hidden className="size-4" />
+                    {t("bookVisit")}
+                  </Link>
+                  <Link
+                    className={buttonVariants({ variant: "outline" })}
+                    href={`/staff/clients/${client.id}/urgent`}
+                  >
+                    <AlertTriangle aria-hidden className="size-4" />
+                    {t("urgentVisit")}
+                  </Link>
+                </>
+              )}
+              <PetFormDialog
+                staffClientId={client.id}
+                trigger={
+                  <Button
+                    variant={client.pets.length > 0 ? "outline" : "default"}
+                  >
+                    <Plus aria-hidden className="size-4" />
+                    {tAccount("addPet")}
+                  </Button>
+                }
+              />
+            </>
           }
           title={name}
         />

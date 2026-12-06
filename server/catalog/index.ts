@@ -71,6 +71,7 @@ export async function listBookingOptions() {
         id: true,
         code: true,
         durationMin: true,
+        bufferMin: true,
         priceCents: true,
         requiredSpecializationId: true,
       },

@@ -198,7 +198,9 @@
         "text": "Możesz mieć jednocześnie najwyżej {max} zaplanowanych wizyt. Odwołaj jedną z nich lub poczekaj, aż się odbędzie.",
         "action": "Moje wizyty"
       }
-    }
+    },
+    "bookedTextStaff": "Klient dostanie potwierdzenie e-mailem, a dzień przed wizytą przypomnienie.",
+    "backToClient": "Wróć do karty klienta"
   },
   "account": {
     "greeting": "Dzień dobry, {name}",
@@ -337,7 +339,10 @@
     "NETWORK_ERROR": "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
     "UNKNOWN": "Coś poszło nie tak. Spróbuj ponownie.",
     "PROFILE_INCOMPLETE": "Uzupełnij imię, nazwisko i telefon w profilu, aby umówić wizytę.",
-    "DEMO_RESTRICTED": "Ta operacja jest niedostępna w wersji demonstracyjnej."
+    "DEMO_RESTRICTED": "Ta operacja jest niedostępna w wersji demonstracyjnej.",
+    "IN_THE_PAST": "Ta godzina już minęła. Wybierz późniejszą.",
+    "DOCTOR_NOT_ELIGIBLE": "Ten lekarz nie wykonuje tej usługi. Wybierz innego lekarza.",
+    "DOCTOR_TIME_OFF": "Lekarz jest wtedy niedostępny (urlop lub przerwa). Wybierz inną godzinę albo innego lekarza."
   },
   "visitTypes": {
     "general_checkup": {
@@ -577,7 +582,9 @@
     "upcomingTitle": "Nadchodzące wizyty",
     "upcomingEmpty": "Brak zaplanowanych wizyt.",
     "pastTitle": "Historia wizyt",
-    "pastEmpty": "Brak wcześniejszych wizyt."
+    "pastEmpty": "Brak wcześniejszych wizyt.",
+    "bookVisit": "Umów wizytę",
+    "urgentVisit": "Wizyta pilna"
   },
   "staffPet": {
     "backToClient": "Wróć do karty klienta",
@@ -592,6 +599,49 @@
     "cancel": "Anuluj",
     "saving": "Zapisywanie…",
     "saveVaccination": "Zapisz szczepienie",
-    "vaccinationSaved": "Zapisano szczepienie: {name}."
+    "vaccinationSaved": "Zapisano szczepienie: {name}.",
+    "bookVisit": "Umów wizytę",
+    "urgentVisit": "Wizyta pilna"
+  },
+  "staffBooking": {
+    "title": "Umów wizytę: {name}",
+    "intro": "Te same kroki co u klienta, ale bez minimalnego wyprzedzenia i limitu aktywnych wizyt.",
+    "backToClient": "Wróć do karty klienta",
+    "urgentInstead": "Wizyta pilna"
+  },
+  "staffUrgent": {
+    "title": "Wizyta pilna: {name}",
+    "intro": "Dowolna godzina, także poza siatką slotów i godzinami pracy. Jeśli lekarz lub gabinet są wtedy zajęte, zobaczysz wizyty do przeniesienia albo odwołania.",
+    "backToClient": "Wróć do karty klienta",
+    "pet": "Zwierzę",
+    "visitType": "Usługa",
+    "doctor": "Lekarz",
+    "date": "Dzień",
+    "time": "Godzina",
+    "reason": "Powód wizyty",
+    "optional": "opcjonalnie",
+    "choose": "Wybierz…",
+    "chooseTypeFirst": "Najpierw wybierz usługę",
+    "minutes": "{minutes} min",
+    "plannedRange": "Wizyta zajmie lekarza i gabinet od {from} do {to} (razem z przerwą po wizycie).",
+    "conflictsTitle": "{count, plural, one {# wizyta blokuje ten termin} few {# wizyty blokują ten termin} many {# wizyt blokuje ten termin} other {# wizyty blokuje ten termin}}",
+    "conflictsText": "Przenieś albo odwołaj każdą z nich. Pierwszy przycisk przenosi wizytę na najbliższą wolną godzinę po wizycie pilnej tego samego dnia.",
+    "kindDoctor": "Ten sam lekarz.",
+    "kindRoom": "Brak wolnego gabinetu.",
+    "moveToNext": "Przenieś na {time} ({doctor})",
+    "movedTo": "Wizyta przeniesiona na {time}.",
+    "searching": "Szukam wolnej godziny…",
+    "noFreeTime": "Tego dnia nie ma już wolnej godziny. Wybierz termin ręcznie albo odwołaj wizytę.",
+    "moved": "Przeniesiona",
+    "cancelled": "Odwołana",
+    "allResolved": "Termin jest wolny. Możesz utworzyć wizytę pilną.",
+    "resolveFirst": "{count, plural, one {Została # wizyta do przeniesienia lub odwołania.} few {Zostały # wizyty do przeniesienia lub odwołania.} many {Zostało # wizyt do przeniesienia lub odwołania.} other {Zostało # wizyty do przeniesienia lub odwołania.}}",
+    "create": "Utwórz wizytę pilną",
+    "creating": "Tworzenie…",
+    "created": "Wizyta pilna utworzona.",
+    "createdTitle": "Wizyta pilna utworzona",
+    "createdText": "Jest w kalendarzu z czerwonym paskiem. Klient dostanie potwierdzenie e-mailem.",
+    "viewVisit": "Zobacz wizytę",
+    "openCalendar": "Otwórz kalendarz"
   }
 }

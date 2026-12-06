@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarPlus, Pencil } from "lucide-react";
 import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -9,7 +9,7 @@ import { PetSummary } from "@/components/account/pet-summary";
 import { VaccinationTable } from "@/components/account/vaccination-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { VaccinationFormDialog } from "@/components/staff/vaccination-form-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { CLINIC_TIME_ZONE } from "@/lib/clinic";
 import { requireStaffActor } from "@/lib/page-auth";
@@ -72,6 +72,20 @@ export default async function StaffPetPage({ params }: StaffPetPageProps) {
         <PageHeader
           actions={
             <>
+              <Link
+                className={buttonVariants()}
+                href={`/staff/clients/${id}/book?pet=${pet.id}`}
+              >
+                <CalendarPlus aria-hidden className="size-4" />
+                {t("bookVisit")}
+              </Link>
+              <Link
+                className={buttonVariants({ variant: "outline" })}
+                href={`/staff/clients/${id}/urgent?pet=${pet.id}`}
+              >
+                <AlertTriangle aria-hidden className="size-4" />
+                {t("urgentVisit")}
+              </Link>
               <VaccinationFormDialog petId={pet.id} petName={pet.name} />
               <PetFormDialog
                 pet={pet}

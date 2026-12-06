@@ -198,7 +198,9 @@
         "text": "You can have at most {max} planned visits at a time. Cancel one or wait until it has taken place.",
         "action": "My visits"
       }
-    }
+    },
+    "bookedTextStaff": "The client gets an e-mail confirmation and a reminder the day before.",
+    "backToClient": "Back to client card"
   },
   "account": {
     "greeting": "Hello, {name}",
@@ -337,7 +339,10 @@
     "NETWORK_ERROR": "No connection to the server. Check your internet and try again.",
     "UNKNOWN": "Something went wrong. Try again.",
     "PROFILE_INCOMPLETE": "Fill in your first name, last name and phone in your profile to book a visit.",
-    "DEMO_RESTRICTED": "This action is not available in the demo."
+    "DEMO_RESTRICTED": "This action is not available in the demo.",
+    "IN_THE_PAST": "This time has already passed. Choose a later one.",
+    "DOCTOR_NOT_ELIGIBLE": "This doctor does not perform this service. Choose another doctor.",
+    "DOCTOR_TIME_OFF": "The doctor is unavailable then (leave or break). Choose another time or doctor."
   },
   "visitTypes": {
     "general_checkup": {
@@ -577,7 +582,9 @@
     "upcomingTitle": "Upcoming visits",
     "upcomingEmpty": "No visits planned.",
     "pastTitle": "Visit history",
-    "pastEmpty": "No earlier visits."
+    "pastEmpty": "No earlier visits.",
+    "bookVisit": "Book visit",
+    "urgentVisit": "Urgent visit"
   },
   "staffPet": {
     "backToClient": "Back to client card",
@@ -592,6 +599,49 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "saveVaccination": "Save vaccination",
-    "vaccinationSaved": "Vaccination saved: {name}."
+    "vaccinationSaved": "Vaccination saved: {name}.",
+    "bookVisit": "Book visit",
+    "urgentVisit": "Urgent visit"
+  },
+  "staffBooking": {
+    "title": "Book a visit: {name}",
+    "intro": "The same steps as for clients, without the minimum notice or the active-visit limit.",
+    "backToClient": "Back to client card",
+    "urgentInstead": "Urgent visit"
+  },
+  "staffUrgent": {
+    "title": "Urgent visit: {name}",
+    "intro": "Any time, also outside the slot grid and working hours. If the doctor or room is busy then, you will see the visits to move or cancel.",
+    "backToClient": "Back to client card",
+    "pet": "Pet",
+    "visitType": "Service",
+    "doctor": "Doctor",
+    "date": "Day",
+    "time": "Time",
+    "reason": "Reason for visit",
+    "optional": "optional",
+    "choose": "Choose…",
+    "chooseTypeFirst": "Choose a service first",
+    "minutes": "{minutes} min",
+    "plannedRange": "The visit takes the doctor and room from {from} to {to} (including the break after it).",
+    "conflictsTitle": "{count, plural, one {# visit blocks this time} other {# visits block this time}}",
+    "conflictsText": "Move or cancel each of them. The first button moves a visit to the nearest free time after the urgent visit on the same day.",
+    "kindDoctor": "Same doctor.",
+    "kindRoom": "No free room.",
+    "moveToNext": "Move to {time} ({doctor})",
+    "movedTo": "Visit moved to {time}.",
+    "searching": "Looking for a free time…",
+    "noFreeTime": "No free time left that day. Choose a time manually or cancel the visit.",
+    "moved": "Moved",
+    "cancelled": "Cancelled",
+    "allResolved": "The time is free. You can create the urgent visit.",
+    "resolveFirst": "{count, plural, one {# visit left to move or cancel.} other {# visits left to move or cancel.}}",
+    "create": "Create urgent visit",
+    "creating": "Creating…",
+    "created": "Urgent visit created.",
+    "createdTitle": "Urgent visit created",
+    "createdText": "It is in the calendar with a red stripe. The client gets an e-mail confirmation.",
+    "viewVisit": "View visit",
+    "openCalendar": "Open calendar"
   }
 }

@@ -144,7 +144,7 @@ export function StaffAppointmentActions({
   );
 }
 
-function StaffCancelButton({
+export function StaffCancelButton({
   appointment,
   onDone,
 }: {

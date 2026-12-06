@@ -48,6 +48,9 @@ export const API_ERROR_REASONS = [
   "EMAIL_NOT_VERIFIED",
   "PROFILE_INCOMPLETE",
   "DEMO_RESTRICTED",
+  "IN_THE_PAST",
+  "DOCTOR_NOT_ELIGIBLE",
+  "DOCTOR_TIME_OFF",
 ] as const;
 
 export type ApiErrorReason = (typeof API_ERROR_REASONS)[number];

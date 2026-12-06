@@ -15,7 +15,10 @@ import { api, ApiClientError } from "@/lib/api-client";
 import { useApiErrorMessage } from "@/lib/i18n-errors";
 import { cn } from "@/lib/utils";
 import { priceFormat, visitTypeText } from "@/lib/visit-types";
-import { clientAppointmentSchema } from "@/server/api/schemas";
+import {
+  clientAppointmentSchema,
+  staffAppointmentSchema,
+} from "@/server/api/schemas";
 
 import { SlotPicker, type Slot } from "./slot-picker";
 
@@ -47,6 +50,11 @@ type BookingWizardProps = {
   now: Date;
   initialPetId?: string;
   initialVisitTypeId?: string;
+  /**
+   * Reception books for a client (`POST /staff/appointments`): slots without
+   * the minimum notice, and the confirmation links to staff pages.
+   */
+  staff?: { clientId: string };
 };
 
 const STEPS = ["pet", "service", "time", "summary"] as const;
@@ -102,6 +110,7 @@ export function BookingWizard({
   now,
   initialPetId,
   initialVisitTypeId,
+  staff,
 }: BookingWizardProps) {
   const t = useTranslations("booking");
   const tVisitTypes = useTranslations("visitTypes");
@@ -172,16 +181,22 @@ export function BookingWizard({
     setPending(true);
     setError("");
     try {
-      const appointment = await api.post("/appointments", {
-        body: {
-          petId: pet.id,
-          visitTypeId: visitType.id,
-          doctorId: slotDoctor.id,
-          startsAt: slot.startsAt,
-          reason: reason.trim() || undefined,
-        },
-        schema: clientAppointmentSchema,
-      });
+      const body = {
+        petId: pet.id,
+        visitTypeId: visitType.id,
+        doctorId: slotDoctor.id,
+        startsAt: slot.startsAt,
+        reason: reason.trim() || undefined,
+      };
+      const appointment = staff
+        ? await api.post("/staff/appointments", {
+            body,
+            schema: staffAppointmentSchema,
+          })
+        : await api.post("/appointments", {
+            body,
+            schema: clientAppointmentSchema,
+          });
       setBooked({
         id: appointment!.id,
         startsAt: appointment!.startsAt,
@@ -189,7 +204,10 @@ export function BookingWizard({
       });
       // No router.refresh(): at the visit limit the page would replace this
       // confirmation with the limit message. Account pages load fresh anyway.
-      await queryClient.invalidateQueries({ queryKey: ["availability"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["availability"] }),
+        queryClient.invalidateQueries({ queryKey: ["staff-calendar"] }),
+      ]);
     } catch (caught) {
       setError(apiErrorMessage(caught));
       if (
@@ -225,7 +243,9 @@ export function BookingWizard({
             >
               {t("bookedTitle")}
             </h2>
-            <p className="text-muted-foreground">{t("bookedText")}</p>
+            <p className="text-muted-foreground">
+              {t(staff ? "bookedTextStaff" : "bookedText")}
+            </p>
           </div>
         </div>
         <dl className="grid gap-x-8 gap-y-2 border-y py-4 sm:grid-cols-[10rem_1fr]">
@@ -238,21 +258,31 @@ export function BookingWizard({
           <dt className="text-muted-foreground">{t("summaryDoctor")}</dt>
           <dd>{booked.doctorName}</dd>
         </dl>
-        <p className="text-muted-foreground text-sm">
-          {t("cancelPolicy", { hours: cancellationWindowH })}
-        </p>
+        {!staff && (
+          <p className="text-muted-foreground text-sm">
+            {t("cancelPolicy", { hours: cancellationWindowH })}
+          </p>
+        )}
         <div className="flex flex-wrap gap-3">
           <Link
             className={buttonVariants()}
-            href={`/account/appointments/${booked.id}`}
+            href={
+              staff
+                ? `/staff/appointments/${booked.id}`
+                : `/account/appointments/${booked.id}`
+            }
           >
             {t("viewVisit")}
           </Link>
           <Link
             className={buttonVariants({ variant: "outline" })}
-            href="/account/appointments"
+            href={
+              staff
+                ? `/staff/clients/${staff.clientId}`
+                : "/account/appointments"
+            }
           >
-            {t("allVisits")}
+            {t(staff ? "backToClient" : "allVisits")}
           </Link>
         </div>
       </section>
@@ -408,6 +438,7 @@ export function BookingWizard({
               </select>
             </div>
             <SlotPicker
+              audience={staff ? "staff" : "client"}
               date={date}
               maxDate={maxDate}
               minDate={minDate}
@@ -497,9 +528,11 @@ export function BookingWizard({
                 {t("reasonHint")}
               </p>
             </div>
-            <p className="text-muted-foreground text-sm">
-              {t("cancelPolicy", { hours: cancellationWindowH })}
-            </p>
+            {!staff && (
+              <p className="text-muted-foreground text-sm">
+                {t("cancelPolicy", { hours: cancellationWindowH })}
+              </p>
+            )}
           </div>
         )}
       </section>
