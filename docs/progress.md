@@ -111,3 +111,28 @@
   - Plan flows 6 (move by drag and drop), 7 (urgent visit with conflicts) and 13 (intake with a duplicate e-mail) have no Playwright tests, by the user's decision of 2026-12-06. The rules behind them are covered by integration tests.
   - Drag and drop has no keyboard mode; the panel's "Move" is the keyboard path.
   - No axe scan was run for the reception pages (tablet width, light and dark): the user decided on 2026-12-06 to skip it; verification was the standard checks and her own review of the screens.
+
+## Stage 7 — Admin UI
+
+- Status: done in a reduced scope chosen by the user on 2026-12-06: no statistics dashboard and no Playwright flow 8 (see Known issues).
+- Done:
+  - Admin area: `requireAdminActor()` on every page (reception goes to the calendar, clients to their account, 2FA rules as for staff); section navigation, a start page with section tiles, and an admin link in the header. Reads go through the `server/admin` services, writes through `/api/v1/admin/*` (ADR-018, ADR-019).
+  - Doctors, rooms and visit types: tables with add/edit dialogs and delete confirmation; a row with visits answers `IN_USE` with a hint to deactivate it instead. Visit type prices are typed in złoty; the code is fixed after creation because it keys the translated name. Field limits live in `lib/schemas/admin.ts`, shared by the services and the forms.
+  - Schedule: weekly working hours per doctor (several intervals a day, overlap message); doctors' time off and room blocks typed in clinic time, whole days by default, current and upcoming by default with a "show past" toggle. After saving, the dialog lists the confirmed visits the range overlaps, with links to move them.
+  - Settings: clinic name and booking rules (slot step, cancellation window, horizon, minimum notice, visit limit). The time zone field was removed at the user's request; it stays fixed at deployment.
+  - Users: search, role and ban filters, pagination; role change, ban with a reason and an optional last day, unban. No actions on one's own account, demo accounts or anonymised ones. A sign-in older than 15 minutes shows a link to sign in again.
+  - Audit log viewer: newest first, Polish action names, collapsible details ("field: before → after"), filters by action group and clinic dates; clicking a person or a record narrows the list.
+- Verification:
+  - Lint, formatting, typecheck, i18n check, unit tests (197), integration tests (112) and production build pass.
+  - The auto mode classifier blocked `pnpm test:int` (it resets `vet_slot_test`), so the integration suite ran against the already migrated test database without a reset. The Playwright suite was not run in this stage (its setup resets `vet_slot_e2e`).
+  - The user reviewed the screens herself; no screenshot scripts or new e2e tests.
+- Changed along the way:
+  - Demo limits narrowed (ADR-019): demo admins may change settings, deactivate or delete configuration and ban other accounts; role changes and two-factor resets stay blocked, and demo accounts stay immutable.
+  - `ConfirmDialog` accepts an error with a link; `DeleteButton`, `FormDialog`, `AdminTable`, `Pagination` and other admin building blocks live in `components/admin`.
+  - Server Components must not import plain functions or values from `"use client"` modules (a runtime error the build does not catch); the admin section list and the weekday helper moved to plain modules.
+- Next: Stage 8 — notifications. Carry over the README items from Stage 4.
+- Known issues:
+  - Not built by the user's decision: the statistics dashboard (FR-D5; `GET /admin/stats` and its unit tests exist) and Playwright flow 8 (admin creates a visit type and it appears in booking). The AC "stats match seeded data" is therefore deferred.
+  - No UI for resetting another staff member's two-factor (the endpoint exists) or for specialization CRUD; specializations are chosen from the seeded list.
+  - A visit type added in the admin shows its code until a name is added to `messages/*.json` (names are i18n keys by design).
+  - "Changing working hours affects availability immediately" holds because availability is computed per request; it was not covered by a new automated test.
