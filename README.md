@@ -41,6 +41,13 @@ VetSlot is a veterinary clinic appointment booking demo. The application is buil
 - Google sign-in needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, with `<BETTER_AUTH_URL>/api/auth/callback/google` registered as a redirect URI for each environment (local and production). Preview deployments are not registered.
 - Secret rotation: set a new `BETTER_AUTH_SECRET` (at least 32 random characters) and redeploy. All sessions are invalidated, so users sign in again; in demo mode re-run the seed.
 
+## E-mail notifications
+
+- Booking confirmations, cancellations, reschedules, the day-before reminder (18:00 clinic time) and the vaccination reminder (09:00, seven days before the due date) are rows in the `reminders` outbox, written in the same transaction as the visit.
+- After a booking, move or cancellation the server tries to send what is due right away (Next.js `after()`); a scheduled call of `POST /api/v1/internal/cron/reminders` (bearer `CRON_SECRET`) sends the rest and retries failures up to 3 times. Running it twice never sends an e-mail twice.
+- Locally, run `pnpm cron:dev` next to `pnpm dev` to call the endpoint every minute; e-mails appear in Mailpit. `pnpm db:studio` shows the queue (model `Reminder`).
+- In production `.github/workflows/reminders-cron.yml` calls the endpoint every 15 minutes. It needs the repository variable `APP_URL` and the secret `CRON_SECRET`; without `APP_URL` it is skipped. GitHub may start scheduled runs a few minutes late and disables them after 60 days without repository activity. The endpoint also accepts `GET` for Vercel Cron on a paid plan (ADR-020).
+
 ### Demo mode
 
 **Never enable in a real deployment.** With `DEMO_MODE=true`, run `pnpm db:seed` and the login page shows "Enter as client / reception / admin" buttons. Demo staff skip two-factor, and their roles cannot be changed. The demo password is derived from `BETTER_AUTH_SECRET` on the server and is never shown.

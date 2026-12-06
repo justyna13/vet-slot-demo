@@ -30,6 +30,7 @@ import {
   updatePet,
   updatePetSchema,
 } from "../../pets";
+import { sendRemindersNow } from "../../reminders/send";
 import { endpoint } from "../endpoint";
 import {
   clientAppointmentDetailsSchema,
@@ -194,6 +195,7 @@ export const bookOwnAppointment = endpoint({
   errors: ["NOT_FOUND", "SLOT_TAKEN", "PET_BUSY", "BOOKING_LIMIT_REACHED"],
   rateLimit: { name: "client-booking", windowSeconds: 60, max: 20 },
   response: clientAppointmentSchema,
+  afterSuccess: sendRemindersNow,
   handler: ({ actor, body }) => bookAppointment(body, actor),
 });
 
@@ -238,6 +240,7 @@ export const cancelOwnAppointment = endpoint({
   ],
   rateLimit: write,
   response: clientAppointmentSchema,
+  afterSuccess: sendRemindersNow,
   handler: ({ actor, params, body }) =>
     cancelAppointment(params.id, body ?? {}, actor),
 });
@@ -260,6 +263,7 @@ export const rescheduleOwnAppointment = endpoint({
   ],
   rateLimit: write,
   response: clientAppointmentSchema,
+  afterSuccess: sendRemindersNow,
   handler: ({ actor, params, body }) =>
     rescheduleAppointment(params.id, body, actor),
 });

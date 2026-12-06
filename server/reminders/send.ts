@@ -209,3 +209,12 @@ export async function sendDueReminders(
   }
   return result;
 }
+
+/**
+ * After a booking, move or cancellation: send what is due now (the
+ * confirmation e-mail) without waiting for the next cron run.
+ */
+export const sendRemindersNow = {
+  name: "send-reminders",
+  run: () => sendDueReminders({ batchSize: 10 }),
+};

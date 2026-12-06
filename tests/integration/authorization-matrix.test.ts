@@ -118,6 +118,7 @@ const MATRIX: Record<string, Row> = {
   "GET /admin/audit-log": ADMIN,
 
   "POST /internal/cron/reminders": SECRET,
+  "GET /internal/cron/reminders": SECRET,
   // Demo mode is off in tests: the endpoint does not exist.
   "POST /internal/demo/reset": HIDDEN,
 };

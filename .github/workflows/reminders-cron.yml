@@ -1,0 +1,35 @@
+# Triggers the reminder sender of the deployed app every 15 minutes
+# (ADR-020). Vercel Cron on the Hobby plan runs at most once a day, which
+# is too coarse for the 18:00 day-before reminder and for retries.
+# Needs the repository variable APP_URL (e.g. https://vetslot.example) and
+# the secret CRON_SECRET (same value as in the app). Without APP_URL the job
+# is skipped, so forks and the pre-deployment repo stay green.
+name: Reminders cron
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: reminders-cron
+  cancel-in-progress: false
+
+jobs:
+  send:
+    if: ${{ vars.APP_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the reminder endpoint
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --retry 2 --retry-delay 10 --retry-all-errors \
+            -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/v1/internal/cron/reminders"

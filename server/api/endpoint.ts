@@ -12,6 +12,7 @@ import { resolveActor } from "../auth/resolve-actor";
 import type { AuthSession } from "../auth/session";
 import type { ErrorCode } from "../../lib/api-errors";
 import { getServerEnv } from "../../lib/env";
+import { afterResponse } from "../http/after-response";
 import { apiHandler } from "../http/api-handler";
 import { hasBearerSecret } from "../http/bearer";
 import { ApiError } from "../http/errors";
@@ -66,6 +67,12 @@ export type EndpointDefinition<
   /** Domain error codes besides the ones implied by auth and validation. */
   errors?: ErrorCode[];
   rateLimit?: RateLimitRule;
+  /**
+   * Best-effort work after a successful response (`afterResponse`), e.g.
+   * sending the e-mails the handler queued. Must not be needed for
+   * correctness: the cron run is the guarantee.
+   */
+  afterSuccess?: { name: string; run: () => Promise<unknown> };
   handler: (
     context: Context<z.output<P>, z.output<Q>, z.output<B>, A>,
   ) => Promise<unknown>;
@@ -116,7 +123,14 @@ export function endpoint<
         context.session
           ? await resolveActor(context.session)
           : null;
-      return definition.handler({ ...context, actor } as never);
+      const result = await definition.handler({ ...context, actor } as never);
+      if (definition.afterSuccess) {
+        afterResponse(
+          definition.afterSuccess.name,
+          definition.afterSuccess.run,
+        );
+      }
+      return result;
     },
   });
   return {

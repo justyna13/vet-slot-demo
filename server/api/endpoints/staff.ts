@@ -31,6 +31,7 @@ import {
 } from "../../pets";
 import { calendarQuerySchema, getCalendar } from "../../staff/calendar";
 import { recordVaccination, recordVaccinationSchema } from "../../vaccinations";
+import { sendRemindersNow } from "../../reminders/send";
 import { endpoint } from "../endpoint";
 import {
   calendarResponseSchema,
@@ -213,6 +214,7 @@ export const bookStaffAppointment = endpoint({
   errors: ["NOT_FOUND", "SLOT_TAKEN", "PET_BUSY"],
   rateLimit: write,
   response: staffAppointmentSchema,
+  afterSuccess: sendRemindersNow,
   handler: ({ actor, body }) => bookAppointment(body, actor),
 });
 
@@ -256,6 +258,7 @@ export const patchStaffAppointment = endpoint({
   ],
   rateLimit: write,
   response: staffAppointmentSchema,
+  afterSuccess: sendRemindersNow,
   handler: async ({ actor, params, body }) => {
     if (body.status) {
       return changeAppointmentStatus(
@@ -297,6 +300,7 @@ export const cancelStaffAppointment = endpoint({
   errors: ["NOT_FOUND", "INVALID_TRANSITION", "VERSION_CONFLICT"],
   rateLimit: write,
   response: staffAppointmentSchema,
+  afterSuccess: sendRemindersNow,
   handler: ({ actor, params, body }) =>
     cancelAppointment(params.id, body, actor),
 });
@@ -313,6 +317,7 @@ export const createStaffUrgentAppointment = endpoint({
   errors: ["NOT_FOUND", "CONFLICTS_PRESENT", "SLOT_TAKEN", "PET_BUSY"],
   rateLimit: write,
   response: staffAppointmentSchema,
+  afterSuccess: sendRemindersNow,
   handler: ({ actor, body }) => createUrgentAppointment(body, actor),
 });
 

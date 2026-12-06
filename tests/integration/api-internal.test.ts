@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../../server/reminders/send", () => ({
   sendDueReminders: mocks.sendDueReminders,
+  sendRemindersNow: { name: "send-reminders", run: mocks.sendDueReminders },
 }));
 vi.mock("../../server/demo/reset", () => ({
   resetDemoData: mocks.resetDemoData,

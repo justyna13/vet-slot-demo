@@ -185,3 +185,12 @@
 - Consequence: a visitor can leave the demo in an odd state (e.g. every doctor inactive) until the next `POST /internal/demo/reset`. Accepted: the reset restores every row.
 - Admin pages follow ADR-018: Server Components read through `server/admin` services after `requireAdminActor()` (the list services take no actor, so the page guard is their authorization); writes go through `/api/v1/admin/*`.
 - Reduced Stage 7 scope by the user's decision (2026-12-06): no statistics dashboard and no Playwright flow 8; the audit log viewer is built as its own step.
+
+## ADR-020: Sending e-mails and scheduling the reminder cron (D-2)
+
+- Context: every notification is an outbox row in `reminders` (ADR on stage 3). Only the cron endpoint sent them, so a booking confirmation waited for the next run, and nothing ran locally. Vercel Cron on the Hobby plan runs at most once a day with ±59 min precision (checked 2026-12-06), too coarse for the 18:00 day-before reminder and for retries.
+- Decision: endpoints that queue an immediate e-mail (client and staff booking, cancel, reschedule, staff PATCH, urgent visit) declare `afterSuccess: sendRemindersNow`; the endpoint wrapper runs it with Next.js `after()` once the response is sent (`server/http/after-response.ts`). It only speeds up delivery: the row is already committed, `FOR UPDATE SKIP LOCKED` keeps it from being sent twice, and the cron run picks up whatever `after()` misses. It is skipped in tests.
+- Production scheduling: a GitHub Actions workflow (`reminders-cron.yml`, every 15 minutes, `workflow_dispatch` for manual runs) calls `POST /internal/cron/reminders` with `CRON_SECRET`. Chosen by the user over a daily Vercel Cron. Limits: runs can start late and are disabled after 60 days of repository inactivity. A paid scheduler can call the new `GET` variant of the same endpoint (Vercel Cron sends the bearer header itself) without code changes.
+- Local: `pnpm cron:dev` calls the endpoint every minute.
+- E-mail provider: the code sends through SMTP (`SMTP_URL`), so any provider with an SMTP relay works without code changes; the provider is chosen at deployment (stage 10) against its current free limits and whether it needs an own domain. `EMAIL_PROVIDER_API_KEY` stays unused unless that choice needs an HTTP API.
+- `server/http` now imports `after` from `next/server`; it stays the HTTP adapter layer, and domain services do not depend on it.
