@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -10,6 +11,13 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
 
 import "../globals.css";
+
+// Designed for legibility (Braille Institute); fits the WCAG 2.1 AA target.
+const sans = Atkinson_Hyperlegible_Next({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-atkinson",
+  display: "swap",
+});
 
 type LocaleLayoutProps = {
   children: ReactNode;
@@ -46,7 +54,7 @@ export default async function LocaleLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html className={sans.variable} lang={locale} suppressHydrationWarning>
       <body className="bg-background text-foreground min-h-screen antialiased">
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>

@@ -40,9 +40,39 @@
     "profile": "Profil"
   },
   "landing": {
-    "eyebrow": "Opieka weterynaryjna",
     "title": "Umów wizytę u weterynarza",
-    "description": "Wygodnie znajdź termin dopasowany do potrzeb Twojego pupila."
+    "description": "Wybierz usługę, zwierzę i wolną godzinę. Wizyta jest potwierdzona od razu, a dzień wcześniej wyślemy przypomnienie e-mailem.",
+    "heroCta": "Umów wizytę",
+    "heroSecondary": "Zobacz cennik",
+    "hoursTitle": "Godziny otwarcia",
+    "today": "dziś",
+    "closed": "nieczynne",
+    "hoursRange": "{opens}–{closes}",
+    "servicesTitle": "Cennik",
+    "servicesIntro": "Ceny wizyt. Płacisz na miejscu, w klinice.",
+    "duration": "{minutes} min",
+    "servicesEmpty": "Cennik jest chwilowo niedostępny.",
+    "stepsTitle": "Jak umówić wizytę",
+    "step1Title": "Załóż konto i dodaj zwierzę",
+    "step1Text": "Imię, gatunek i data urodzenia wystarczą. Historia wizyt i szczepień zbiera się w jednym miejscu.",
+    "step2Title": "Wybierz usługę i termin",
+    "step2Text": "Widzisz tylko godziny, w których wolny jest lekarz i gabinet, więc rezerwacja nie wymaga potwierdzenia.",
+    "step3Title": "Przyjdź na wizytę",
+    "step3Text": "Do {hours} h przed wizytą możesz ją odwołać albo przełożyć w zakładce Moje wizyty.",
+    "faqTitle": "Częste pytania",
+    "faqAccountQ": "Czy muszę mieć konto?",
+    "faqAccountA": "Tak. Na koncie widzisz swoje wizyty oraz historię leczenia i szczepień każdego zwierzęcia.",
+    "faqCancelQ": "Jak odwołać lub przełożyć wizytę?",
+    "faqCancelA": "W zakładce Moje wizyty, najpóźniej {hours} h przed rozpoczęciem. Później zadzwoń do kliniki.",
+    "faqLimitQ": "Ile wizyt mogę mieć zarezerwowanych?",
+    "faqLimitA": "Do {max} nadchodzących wizyt jednocześnie. Kolejną umówisz, gdy któraś się odbędzie albo ją odwołasz.",
+    "faqUrgentQ": "Co zrobić w nagłym przypadku?",
+    "faqUrgentA": "Nie szukaj terminu online. Zadzwoń do kliniki: recepcja przyjmie pilny przypadek poza kolejnością.",
+    "faqPaymentQ": "Jak zapłacić za wizytę?",
+    "faqPaymentA": "Na miejscu, po wizycie. Strona nie przyjmuje płatności online.",
+    "ctaTitle": "Wolne terminy na najbliższe {days} dni",
+    "ctaText": "Rezerwacja zajmie kilka minut. Potwierdzenie przyjdzie na e-mail.",
+    "ctaRegister": "Załóż konto"
   },
   "auth": {
     "loginTitle": "Zaloguj się",
@@ -138,7 +168,40 @@
     "PROFILE_INCOMPLETE": "Uzupełnij imię, nazwisko i telefon w profilu, aby umówić wizytę.",
     "DEMO_RESTRICTED": "Ta operacja jest niedostępna w wersji demonstracyjnej."
   },
-  "visitTypes": {},
+  "visitTypes": {
+    "general_checkup": {
+      "name": "Wizyta ogólna",
+      "description": "Badanie, konsultacja i zalecenia."
+    },
+    "vaccination": {
+      "name": "Szczepienie",
+      "description": "Szczepienie z krótkim badaniem przed podaniem."
+    },
+    "dental": {
+      "name": "Higiena jamy ustnej",
+      "description": "Przegląd zębów i usuwanie kamienia."
+    },
+    "surgery": {
+      "name": "Zabieg chirurgiczny",
+      "description": "Zabieg planowy, po wcześniejszej konsultacji."
+    },
+    "xray": {
+      "name": "RTG",
+      "description": "Zdjęcie rentgenowskie z opisem."
+    },
+    "follow_up": {
+      "name": "Wizyta kontrolna",
+      "description": "Kontrola po leczeniu lub zabiegu."
+    },
+    "skin_exam": {
+      "name": "Badanie dermatologiczne",
+      "description": "Skóra, sierść i uszy."
+    },
+    "ultrasound": {
+      "name": "USG",
+      "description": "Badanie ultrasonograficzne jamy brzusznej."
+    }
+  },
   "emails": {
     "resetPassword": {
       "subject": "Ustaw hasło do konta VetSlot",
@@ -181,5 +244,25 @@
     "tooLong": "Wpisz najwyżej {max} znaków.",
     "tooSmall": "Wartość musi wynosić co najmniej {min}.",
     "tooBig": "Wartość może wynosić najwyżej {max}."
+  },
+  "privacy": {
+    "title": "Polityka prywatności",
+    "updated": "Wersja demonstracyjna. Ten tekst opisuje działanie aplikacji i nie jest poradą prawną.",
+    "controllerTitle": "Kto przetwarza Twoje dane",
+    "controllerText": "Administratorem danych jest klinika weterynaryjna, która korzysta z VetSlot. Aplikacja przetwarza dane w jej imieniu. W wersji demonstracyjnej wszystkie dane są przykładowe i są regularnie usuwane.",
+    "dataTitle": "Jakie dane zbieramy",
+    "dataItems": "<li>Konto: imię i nazwisko, adres e-mail, numer telefonu, hasło (zapisane jako skrót, nigdy jawnym tekstem).</li><li>Zwierzęta: imię, gatunek, rasa, płeć, data urodzenia, notatki.</li><li>Wizyty: termin, usługa, lekarz, powód wizyty, historia zmian i szczepienia.</li><li>Bezpieczeństwo: daty logowania, adres IP i przeglądarka w dzienniku zdarzeń.</li>",
+    "purposeTitle": "Po co",
+    "purposeText": "Żeby umówić i obsłużyć wizytę, wysłać potwierdzenie i przypomnienie, prowadzić historię leczenia zwierzęcia oraz chronić konto przed nadużyciami. Dane medyczne zwierząt nie są danymi szczególnej kategorii, ale są powiązane z Tobą, więc chronimy je jak dane osobowe.",
+    "basisTitle": "Podstawa prawna",
+    "basisText": "Wykonanie umowy o świadczenie usług weterynaryjnych (art. 6 ust. 1 lit. b RODO), obowiązki prawne kliniki (lit. c) oraz prawnie uzasadniony interes w zapewnieniu bezpieczeństwa (lit. f). Zgodę na przetwarzanie danych zaznaczasz przy rejestracji.",
+    "accessTitle": "Kto ma dostęp",
+    "accessText": "Ty oraz pracownicy recepcji i administratorzy kliniki. Odczyt Twoich danych przez pracowników jest zapisywany w dzienniku zdarzeń.",
+    "rightsTitle": "Twoje prawa",
+    "rightsItems": "<li>Pobranie swoich danych: jednym przyciskiem w profilu, w pliku JSON.</li><li>Poprawienie danych: w profilu lub przez recepcję.</li><li>Usunięcie konta: w profilu. Dane osobowe są wtedy anonimizowane, a historia leczenia zwierząt zostaje bez powiązania z Tobą.</li><li>Skarga do Prezesa Urzędu Ochrony Danych Osobowych.</li>",
+    "cookiesTitle": "Pliki cookie i pamięć przeglądarki",
+    "cookiesText": "Używamy tylko niezbędnego pliku cookie sesji logowania. Wybrany motyw kolorów zapamiętuje Twoja przeglądarka (localStorage). Nie używamy cookie reklamowych ani analitycznych.",
+    "retentionTitle": "Jak długo",
+    "retentionText": "Dane konta przechowujemy, dopóki konto istnieje. Historię wizyt klinika przechowuje tak długo, jak wymagają tego przepisy o dokumentacji weterynaryjnej."
   }
 }

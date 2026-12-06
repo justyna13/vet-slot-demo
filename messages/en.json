@@ -40,9 +40,39 @@
     "profile": "Profile"
   },
   "landing": {
-    "eyebrow": "Veterinary care",
     "title": "Book a veterinary visit",
-    "description": "Find a convenient appointment that fits your pet's needs."
+    "description": "Choose a service, your pet and a free time. The visit is confirmed at once, and we send an e-mail reminder the day before.",
+    "heroCta": "Book a visit",
+    "heroSecondary": "See prices",
+    "hoursTitle": "Opening hours",
+    "today": "today",
+    "closed": "closed",
+    "hoursRange": "{opens}–{closes}",
+    "servicesTitle": "Prices",
+    "servicesIntro": "Visit prices. You pay at the clinic.",
+    "duration": "{minutes} min",
+    "servicesEmpty": "The price list is not available right now.",
+    "stepsTitle": "How to book a visit",
+    "step1Title": "Create an account and add your pet",
+    "step1Text": "Name, species and date of birth are enough. Visits and vaccinations are kept in one place.",
+    "step2Title": "Choose a service and a time",
+    "step2Text": "You only see times when a doctor and a room are free, so the booking needs no approval.",
+    "step3Title": "Come to the visit",
+    "step3Text": "Up to {hours} h before the visit you can cancel or move it under My visits.",
+    "faqTitle": "Common questions",
+    "faqAccountQ": "Do I need an account?",
+    "faqAccountA": "Yes. Your account shows your visits and each pet's treatment and vaccination history.",
+    "faqCancelQ": "How do I cancel or move a visit?",
+    "faqCancelA": "Under My visits, at least {hours} h before it starts. After that, call the clinic.",
+    "faqLimitQ": "How many visits can I book?",
+    "faqLimitA": "Up to {max} upcoming visits at a time. You can book another once one has taken place or you cancel it.",
+    "faqUrgentQ": "What if it is an emergency?",
+    "faqUrgentA": "Do not look for a time online. Call the clinic: reception will see an urgent case out of turn.",
+    "faqPaymentQ": "How do I pay?",
+    "faqPaymentA": "At the clinic, after the visit. The site does not take online payments.",
+    "ctaTitle": "Free times for the next {days} days",
+    "ctaText": "Booking takes a few minutes. The confirmation arrives by e-mail.",
+    "ctaRegister": "Create account"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -138,7 +168,40 @@
     "PROFILE_INCOMPLETE": "Fill in your first name, last name and phone in your profile to book a visit.",
     "DEMO_RESTRICTED": "This action is not available in the demo."
   },
-  "visitTypes": {},
+  "visitTypes": {
+    "general_checkup": {
+      "name": "General check-up",
+      "description": "Examination, consultation and advice."
+    },
+    "vaccination": {
+      "name": "Vaccination",
+      "description": "Vaccination with a short examination beforehand."
+    },
+    "dental": {
+      "name": "Dental hygiene",
+      "description": "Dental check and scaling."
+    },
+    "surgery": {
+      "name": "Surgery",
+      "description": "Planned procedure after a prior consultation."
+    },
+    "xray": {
+      "name": "X-ray",
+      "description": "X-ray image with a report."
+    },
+    "follow_up": {
+      "name": "Follow-up visit",
+      "description": "Check after treatment or a procedure."
+    },
+    "skin_exam": {
+      "name": "Dermatology exam",
+      "description": "Skin, coat and ears."
+    },
+    "ultrasound": {
+      "name": "Ultrasound",
+      "description": "Abdominal ultrasound examination."
+    }
+  },
   "emails": {
     "resetPassword": {
       "subject": "Set your VetSlot password",
@@ -181,5 +244,25 @@
     "tooLong": "Enter at most {max} characters.",
     "tooSmall": "The value must be at least {min}.",
     "tooBig": "The value must be at most {max}."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "updated": "Demo version. This text describes how the application works and is not legal advice.",
+    "controllerTitle": "Who processes your data",
+    "controllerText": "The data controller is the veterinary clinic that uses VetSlot. The application processes data on its behalf. In the demo all data is sample data and is deleted regularly.",
+    "dataTitle": "What data we collect",
+    "dataItems": "<li>Account: name, e-mail address, phone number, password (stored as a hash, never in plain text).</li><li>Pets: name, species, breed, sex, date of birth, notes.</li><li>Visits: time, service, doctor, reason, change history and vaccinations.</li><li>Security: sign-in dates, IP address and browser in the audit log.</li>",
+    "purposeTitle": "Why",
+    "purposeText": "To book and handle visits, send confirmations and reminders, keep your pet's treatment history and protect your account from abuse. Animal medical data is not special-category data, but it is linked to you, so we protect it as personal data.",
+    "basisTitle": "Legal basis",
+    "basisText": "Performance of the contract for veterinary services (Art. 6(1)(b) GDPR), the clinic's legal obligations (c) and the legitimate interest in security (f). You give your consent to processing when you register.",
+    "accessTitle": "Who has access",
+    "accessText": "You and the clinic's reception staff and administrators. Staff reads of your data are recorded in the audit log.",
+    "rightsTitle": "Your rights",
+    "rightsItems": "<li>Download your data: one button in your profile, as a JSON file.</li><li>Correct your data: in your profile or through reception.</li><li>Delete your account: in your profile. Your personal data is then anonymised, and your pets' treatment history stays without a link to you.</li><li>Complain to the data protection authority.</li>",
+    "cookiesTitle": "Cookies and browser storage",
+    "cookiesText": "We only use the necessary sign-in session cookie. Your browser remembers the colour theme you choose (localStorage). We do not use advertising or analytics cookies.",
+    "retentionTitle": "How long",
+    "retentionText": "Account data is kept while the account exists. The clinic keeps visit history as long as veterinary record-keeping rules require."
   }
 }

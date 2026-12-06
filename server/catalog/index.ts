@@ -47,3 +47,13 @@ export async function listActiveVisitTypes() {
     orderBy: { code: "asc" },
   });
 }
+
+/** Booking rules shown to visitors (landing page FAQ and steps). */
+export async function getPublicBookingRules() {
+  const settings = await loadClinicSettings(prisma);
+  return {
+    cancellationWindowH: settings.cancellationWindowH,
+    maxActiveAppointments: settings.maxActiveAppointments,
+    bookingHorizonDays: settings.bookingHorizonDays,
+  };
+}
