@@ -55,7 +55,7 @@ A visit can only be booked if a suitably specialised doctor and a suitable room 
   - light and dark theme;
   - mobile-first layouts;
   - keyboard access;
-  - a REST API with OpenAPI docs at [`/api/docs`](https://vet-slot-demo.vercel.app/api/docs).
+  - a REST API with OpenAPI docs at [`/api/docs`](https://vet-slot-demo.vercel.app/api/docs) (Swagger UI: [`/api/docs/ui`](https://vet-slot-demo.vercel.app/api/docs/ui)).
 
 | Reception calendar                                                           | Admin: working hours                                               | Mobile booking                                                    |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -286,4 +286,4 @@ The project was built with an AI coding agent working from a detailed written pl
 - **Deployment:** [`docs/deployment.md`](docs/deployment.md)
 - **Performance:** [`docs/performance.md`](docs/performance.md)
 - **Progress:** [`docs/progress.md`](docs/progress.md), per stage, with the requirement checklist
-- **API:** OpenAPI and Swagger UI at `/api/docs`
+- **API:** OpenAPI at `/api/docs`, Swagger UI at `/api/docs/ui`
