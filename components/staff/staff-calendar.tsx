@@ -601,7 +601,18 @@ export function StaffCalendar({
         onOpenChange={(open) => !open && setSelectedId(null)}
         open={!!selected}
       >
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <SheetContent
+          className="w-full overflow-y-auto sm:max-w-md"
+          onOpenAutoFocus={(event) => {
+            // Radix skips links and would focus the first action or the note
+            // field mid-panel, scrolling (and on phones opening the keyboard)
+            // past the visit details. Focus the panel itself instead.
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).focus({
+              preventScroll: true,
+            });
+          }}
+        >
           {selected && (
             <>
               <SheetHeader>
