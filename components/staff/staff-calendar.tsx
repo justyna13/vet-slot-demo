@@ -269,23 +269,24 @@ export function StaffCalendar({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex items-center gap-1">
+        <div className="flex w-full min-w-0 items-center gap-1 sm:w-auto">
           <Button
             aria-label={t("previousWeek")}
+            className="shrink-0"
             onClick={() => setDate(addDays(date, -7))}
             size="icon"
             variant="ghost"
           >
             <ChevronLeft aria-hidden className="size-4" />
           </Button>
-          <ul className="flex gap-1">
+          <ul className="grid min-w-0 flex-1 grid-cols-7 gap-1">
             {week.map((day) => (
-              <li key={day}>
+              <li className="min-w-0" key={day}>
                 <button
                   aria-current={day === today ? "date" : undefined}
                   aria-pressed={day === date}
                   className={cn(
-                    "focus-visible:ring-ring flex w-12 flex-col items-center rounded-md border py-1 text-center outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                    "focus-visible:ring-ring flex w-full min-w-0 flex-col items-center rounded-md border py-1 text-center outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:w-12",
                     day === date
                       ? "bg-primary text-primary-foreground border-primary"
                       : "border-input hover:bg-accent",
@@ -306,6 +307,7 @@ export function StaffCalendar({
           </ul>
           <Button
             aria-label={t("nextWeek")}
+            className="shrink-0"
             onClick={() => setDate(addDays(date, 7))}
             size="icon"
             variant="ghost"
@@ -313,7 +315,7 @@ export function StaffCalendar({
             <ChevronRight aria-hidden className="size-4" />
           </Button>
           <Button
-            className="ml-1"
+            className="ml-1 shrink-0"
             disabled={date === today}
             onClick={() => setDate(today)}
             size="sm"
