@@ -62,7 +62,7 @@
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/luxon": "3.7.6",
-    "@types/node": "22.19.15",
+    "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
