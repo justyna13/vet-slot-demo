@@ -13,3 +13,5 @@ allowBuilds:
 # @prisma/config pins 3.20.0. Remove once prisma ships a fixed version.
 overrides:
   effect: 3.22.6
+patchedDependencies:
+  next-themes@0.4.6: patches/next-themes@0.4.6.patch

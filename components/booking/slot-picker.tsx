@@ -172,7 +172,7 @@ export function SlotPicker({
             value={date}
           />
         </div>
-        <div className="flex items-stretch gap-1">
+        <div className="flex min-w-0 items-stretch gap-1">
           <Button
             aria-label={t("previousWeek")}
             className="h-auto w-8 shrink-0"
@@ -184,18 +184,18 @@ export function SlotPicker({
           >
             <ChevronLeft aria-hidden className="size-4" />
           </Button>
-          <ul className="grid flex-1 grid-cols-7 gap-1">
+          <ul className="grid min-w-0 flex-1 grid-cols-7 gap-1">
             {days.map((day, index) => {
               const dayQuery = dayQueries[index];
               const free = dayQuery.data?.length;
               const unavailable = free === 0;
               const selected = day === date;
               return (
-                <li key={day}>
+                <li className="min-w-0" key={day}>
                   <button
                     aria-pressed={selected}
                     className={cn(
-                      "focus-visible:ring-ring flex h-full w-full flex-col items-center rounded-md border px-0.5 py-1.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                      "focus-visible:ring-ring flex h-full w-full min-w-0 flex-col items-center rounded-md border px-0.5 py-1.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
                       selected
                         ? "bg-primary text-primary-foreground border-primary"
                         : unavailable

@@ -19,9 +19,36 @@ const options = [
   { value: "system", icon: Monitor, label: "themeSystem" },
 ] as const;
 
-export function ThemeToggle() {
+type ThemeToggleProps = {
+  placement?: "header" | "menu";
+};
+
+export function ThemeToggle({ placement = "header" }: ThemeToggleProps) {
   const t = useTranslations("common");
   const { theme, setTheme } = useTheme();
+
+  if (placement === "menu") {
+    return (
+      <fieldset className="space-y-2 border-t px-4 pt-4">
+        <legend className="text-sm font-medium">{t("themeToggle")}</legend>
+        <div className="space-y-1">
+          {options.map(({ value, icon: Icon, label }) => (
+            <Button
+              aria-pressed={theme === value}
+              className="w-full justify-start"
+              key={value}
+              onClick={() => setTheme(value)}
+              type="button"
+              variant={theme === value ? "secondary" : "ghost"}
+            >
+              <Icon aria-hidden className="size-4" />
+              {t(label)}
+            </Button>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
 
   return (
     <DropdownMenu>

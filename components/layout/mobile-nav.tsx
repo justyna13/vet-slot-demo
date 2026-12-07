@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet";
 
 import { NavLinks, type NavItem } from "./nav-links";
+import { ThemeToggle } from "./theme-toggle";
 
 /** The site navigation in a side sheet on small screens. */
 export function MobileNav({ items }: { items: readonly NavItem[] }) {
@@ -43,6 +44,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
             onNavigate={() => setOpen(false)}
           />
         </nav>
+        <ThemeToggle placement="menu" />
       </SheetContent>
     </Sheet>
   );

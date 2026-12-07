@@ -100,7 +100,9 @@ export async function SiteHeader() {
           <NavLinks className="flex items-center gap-1" items={items} />
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <ThemeToggle />
+          <div className="hidden md:flex">
+            <ThemeToggle />
+          </div>
           <Suspense fallback={<Skeleton className="h-9 w-24" />}>
             <HeaderUser />
           </Suspense>
