@@ -120,6 +120,7 @@ export function buildOpenApiDocument(endpoints: readonly Endpoint[]) {
     paths[`/api/v1${d.path}`] ??= {};
     paths[`/api/v1${d.path}`][d.method.toLowerCase()] = {
       summary: d.summary,
+      ...(d.operationId ? { operationId: d.operationId } : {}),
       tags: [d.tag],
       ...(d.auth === "public" ? { security: [] } : {}),
       ...(d.secret ? { security: [{ [SECURITY_SCHEME[d.secret]]: [] }] } : {}),

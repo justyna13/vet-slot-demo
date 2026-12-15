@@ -29,7 +29,8 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset",
     "db:studio": "prisma studio",
-    "perf:check": "tsx scripts/perf-check.ts"
+    "perf:check": "tsx scripts/perf-check.ts",
+    "codegen": "orval"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.7.29",
@@ -70,6 +71,7 @@
     "dotenv": "18.0.10",
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.0",
+    "orval": "^8.53.0",
     "prettier": "3.10.2",
     "prettier-plugin-tailwindcss": "0.7.3",
     "prisma": "7.10.1",

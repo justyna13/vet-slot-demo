@@ -29,5 +29,11 @@ const isEndpoint = (value: unknown): value is Endpoint =>
   "handle" in value;
 
 export const allEndpoints: Endpoint[] = Object.values(endpointGroups).flatMap(
-  (group) => Object.values(group).filter(isEndpoint),
+  (group) =>
+    Object.entries(group)
+      .filter((entry): entry is [string, Endpoint] => isEndpoint(entry[1]))
+      .map(([name, endpoint]) => {
+        endpoint.definition.operationId ??= name;
+        return endpoint;
+      }),
 );

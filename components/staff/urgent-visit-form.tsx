@@ -16,15 +16,21 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
-import { api, ApiClientError } from "@/lib/api-client";
+import { ApiClientError } from "@/lib/api-client";
+import {
+  getStaffCalendar,
+  getStaffAvailability,
+  createStaffUrgentAppointment,
+  patchStaffAppointment,
+} from "@/lib/api/client";
+import {
+  CreateStaffUrgentAppointmentResponse,
+  GetStaffAvailabilityResponse,
+  GetStaffCalendarResponse,
+} from "@/lib/api-zod/schemas";
 import { CLINIC_TIME_ZONE } from "@/lib/clinic";
 import { useApiErrorMessage } from "@/lib/i18n-errors";
 import { visitTypeText } from "@/lib/visit-types";
-import {
-  calendarResponseSchema,
-  slotSchema,
-  staffAppointmentSchema,
-} from "@/server/api/schemas";
 
 import { StaffCancelButton } from "./appointment-actions";
 import { clinicDayRange } from "./calendar-layout";
@@ -51,7 +57,7 @@ type Conflict = z.infer<typeof conflictSchema>;
 const conflictsDetailsSchema = z.object({ conflicts: z.array(conflictSchema) });
 
 type CalendarVisit = z.infer<
-  typeof calendarResponseSchema
+  typeof GetStaffCalendarResponse
 >["groups"][number]["appointments"][number];
 
 type UrgentVisitFormProps = {
@@ -134,12 +140,13 @@ export function UrgentVisitForm({
 
   const calendar = useQuery({
     queryKey: calendarKey(date),
-    queryFn: ({ signal }) =>
-      api.get("/staff/calendar", {
-        query: { ...clinicDayRange(date), groupBy: "doctor" },
-        schema: calendarResponseSchema,
-        signal,
-      }),
+    queryFn: async ({ signal }) =>
+      GetStaffCalendarResponse.parse(
+        await getStaffCalendar(
+          { ...clinicDayRange(date), groupBy: "doctor" },
+          { signal },
+        ),
+      ),
     enabled: conflicts !== null,
   });
   const visitsById = new Map(
@@ -171,18 +178,17 @@ export function UrgentVisitForm({
     setPending(true);
     setError("");
     try {
-      const appointment = await api.post("/staff/appointments/urgent", {
-        body: {
+      const appointment = CreateStaffUrgentAppointmentResponse.parse(
+        await createStaffUrgentAppointment({
           petId,
           visitTypeId,
           doctorId,
           startsAt: start.toUTC().toISO()!,
           reason: reason.trim() || undefined,
-        },
-        schema: staffAppointmentSchema,
-      });
+        }),
+      );
       setConflicts(null);
-      setCreated({ id: appointment!.id });
+      setCreated({ id: appointment.id });
       toast.success(t("created"));
       await refresh();
     } catch (caught) {
@@ -425,8 +431,6 @@ export function UrgentVisitForm({
   );
 }
 
-const slotsSchema = z.array(slotSchema);
-
 /**
  * One visit in the way, with the first free time after the urgent visit
  * on the same day (same doctor first, then any doctor) as a one-click move.
@@ -468,18 +472,19 @@ function ConflictRow({
         date,
       },
     ],
-    queryFn: ({ signal }: { signal: AbortSignal }) =>
-      api.get("/staff/availability", {
-        query: {
-          visitTypeId: visit!.visitTypeId,
-          petId: visit!.petId,
-          excludeAppointmentId: conflict.id,
-          doctorId,
-          date,
-        },
-        schema: slotsSchema,
-        signal,
-      }),
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
+      GetStaffAvailabilityResponse.parse(
+        await getStaffAvailability(
+          {
+            visitTypeId: visit!.visitTypeId,
+            petId: visit!.petId,
+            excludeAppointmentId: conflict.id,
+            doctorId,
+            date,
+          },
+          { signal },
+        ),
+      ),
     enabled: !!visit && !resolved && !!urgentEnd,
   });
   const sameDoctor = useQuery(slotsFor(visit?.doctorId));
@@ -493,7 +498,9 @@ function ConflictRow({
       !sameDoctor.data.some((slot) => slot.startsAt >= urgentEnd),
   });
   // Times are compared as instants: the server returns UTC ISO strings.
-  const after = (slots: z.infer<typeof slotsSchema> | undefined) =>
+  const after = (
+    slots: z.infer<typeof GetStaffAvailabilityResponse> | undefined,
+  ) =>
     slots?.find(
       (slot) => urgentEnd && new Date(slot.startsAt) >= new Date(urgentEnd),
     );
@@ -523,12 +530,10 @@ function ConflictRow({
     if (!visit || !next) return;
     setMoving(true);
     try {
-      await api.patch(`/staff/appointments/${visit.id}`, {
-        body: {
-          startsAt: next.startsAt,
-          doctorId: next.doctor,
-          version: visit.version,
-        },
+      await patchStaffAppointment(visit.id, {
+        startsAt: next.startsAt,
+        doctorId: next.doctor,
+        version: visit.version,
       });
       toast.success(t("movedTo", { time: clock(next.startsAt) }));
     } catch (caught) {

@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { api, ApiClientError } from "@/lib/api-client";
+import { ApiClientError } from "@/lib/api-client";
 import { useApiErrorMessage } from "@/lib/i18n-errors";
+import { deleteOwnPet } from "@/lib/api/client";
 
 export function DeletePetButton({
   pet,
@@ -21,7 +22,7 @@ export function DeletePetButton({
 
   const remove = async () => {
     try {
-      await api.delete(`/pets/${pet.id}`);
+      await deleteOwnPet(pet.id);
     } catch (error) {
       return error instanceof ApiClientError &&
         error.code === "CONFLICTS_PRESENT"

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { api } from "@/lib/api-client";
+import { deleteMe } from "@/lib/api/client";
 import { useApiErrorMessage } from "@/lib/i18n-errors";
 
 /** Irreversible: anonymises the account and ends every session (plan 7.8). */
@@ -17,7 +17,7 @@ export function DeleteAccountButton() {
 
   const remove = async () => {
     try {
-      await api.delete("/me");
+      await deleteMe();
     } catch (error) {
       return apiErrorMessage(error);
     }

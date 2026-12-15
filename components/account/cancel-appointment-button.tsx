@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
-import { api } from "@/lib/api-client";
+import { cancelOwnAppointment } from "@/lib/api/client";
 import { useApiErrorMessage } from "@/lib/i18n-errors";
 
 type CancelAppointmentButtonProps = {
@@ -33,12 +33,9 @@ export function CancelAppointmentButton({
 
   const cancel = async () => {
     try {
-      await api.post(`/appointments/${appointment.id}/cancel`, {
-        // The API rejects an empty reason; leave it out instead.
-        body: {
-          reason: reason.trim() || undefined,
-          version: appointment.version,
-        },
+      await cancelOwnAppointment(appointment.id, {
+        reason: reason.trim() || undefined,
+        version: appointment.version,
       });
     } catch (error) {
       router.refresh();

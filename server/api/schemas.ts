@@ -126,21 +126,3 @@ const calendarAppointment = z.object({
   reason: z.string().nullable(),
   staffNote: z.string().nullable(),
 });
-
-export const calendarResponseSchema = z.object({
-  groupBy: z.enum(["doctor", "room"]),
-  groups: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      unavailable: z.array(
-        z.object({
-          startsAt: z.string(),
-          endsAt: z.string(),
-          reason: z.string(),
-        }),
-      ),
-      appointments: z.array(calendarAppointment),
-    }),
-  ),
-});

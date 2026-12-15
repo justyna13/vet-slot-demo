@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
-import { api } from "@/lib/api-client";
+import { updateMe } from "@/lib/api/client";
 import {
   useApiErrorMessage,
   useApplyApiValidationErrors,
@@ -62,7 +62,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
   const submit = form.handleSubmit(async (values) => {
     setFormError("");
     try {
-      await api.patch("/me", { body: values });
+      await updateMe(values);
       form.reset(values);
       toast.success(t("profileSaved"));
       router.refresh();

@@ -18,7 +18,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useRouter } from "@/i18n/navigation";
-import { api, ApiClientError } from "@/lib/api-client";
+import { ApiClientError } from "@/lib/api-client";
+import {
+  patchStaffAppointment,
+  rescheduleOwnAppointment,
+} from "@/lib/api/client";
 import { useApiErrorMessage } from "@/lib/i18n-errors";
 import { cn } from "@/lib/utils";
 
@@ -94,9 +98,9 @@ export function RescheduleDialog({
         version: appointment.version,
       };
       if (audience === "staff") {
-        await api.patch(`/staff/appointments/${appointment.id}`, { body });
+        await patchStaffAppointment(appointment.id, body);
       } else {
-        await api.post(`/appointments/${appointment.id}/reschedule`, { body });
+        await rescheduleOwnAppointment(appointment.id, body);
       }
     } catch (caught) {
       setPending(false);

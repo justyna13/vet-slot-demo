@@ -51,6 +51,7 @@ export type EndpointDefinition<
   /** Path below `/api/v1`, OpenAPI style: `/pets/{id}`. */
   path: string;
   summary: string;
+  operationId?: string;
   tag: string;
   auth: A;
   roles?: readonly UserRole[];

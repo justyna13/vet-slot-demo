@@ -65,7 +65,9 @@ function buildUrl(path: string, query: RequestOptions<unknown>["query"]) {
   return `/api/v1${path}${search ? `?${search}` : ""}`;
 }
 
-async function toClientError(response: Response): Promise<ApiClientError> {
+export async function toClientError(
+  response: Response,
+): Promise<ApiClientError> {
   const retryAfter = Number(response.headers.get("Retry-After"));
   const retryAfterSeconds = Number.isFinite(retryAfter)
     ? retryAfter

@@ -34,7 +34,6 @@ import { recordVaccination, recordVaccinationSchema } from "../../vaccinations";
 import { sendRemindersNow } from "../../reminders/send";
 import { endpoint } from "../endpoint";
 import {
-  calendarResponseSchema,
   idParams,
   paginated,
   petSchema,
@@ -44,6 +43,7 @@ import {
   vaccinationSchema,
 } from "../schemas";
 import { availabilityQuery } from "./client";
+import { GetStaffCalendarResponse } from "@/lib/api-zod/schemas";
 
 const staff = { auth: "staff" } as const;
 const read = { name: "staff-read", windowSeconds: 60, max: 300 };
@@ -57,7 +57,7 @@ export const getStaffCalendar = endpoint({
   tag: "Staff",
   query: calendarQuerySchema,
   rateLimit: read,
-  response: calendarResponseSchema,
+  response: GetStaffCalendarResponse,
   handler: ({ query }) => getCalendar(query),
 });
 

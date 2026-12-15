@@ -39,11 +39,11 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
-import { api } from "@/lib/api-client";
+import { getStaffCalendar } from "@/lib/api/client";
+import { GetStaffCalendarResponse } from "@/lib/api-zod/schemas";
 import { CLINIC_TIME_ZONE } from "@/lib/clinic";
 import { cn } from "@/lib/utils";
 import { visitTypeText } from "@/lib/visit-types";
-import { calendarResponseSchema } from "@/server/api/schemas";
 
 import { StaffAppointmentActions } from "./appointment-actions";
 import {
@@ -56,7 +56,7 @@ import {
 } from "./calendar-layout";
 import { MoveDialog, type PendingMove } from "./move-dialog";
 
-type Calendar = z.infer<typeof calendarResponseSchema>;
+type Calendar = z.infer<typeof GetStaffCalendarResponse>;
 type Visit = Calendar["groups"][number]["appointments"][number];
 type GroupBy = Calendar["groupBy"];
 
@@ -150,12 +150,13 @@ export function StaffCalendar({
 
   const calendar = useQuery({
     queryKey: ["staff-calendar", { date, groupBy }],
-    queryFn: ({ signal }) =>
-      api.get("/staff/calendar", {
-        query: { ...clinicDayRange(date), groupBy },
-        schema: calendarResponseSchema,
-        signal,
-      }),
+    queryFn: async ({ signal }) =>
+      GetStaffCalendarResponse.parse(
+        await getStaffCalendar(
+          { ...clinicDayRange(date), groupBy },
+          { signal },
+        ),
+      ),
     refetchInterval: 60_000,
     placeholderData: (previous) => previous,
   });
